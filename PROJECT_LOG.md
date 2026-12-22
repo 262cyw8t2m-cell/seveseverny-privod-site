@@ -62,3 +62,6 @@
 - Disabled tutorial entry points (`startWelcomeTour`, `startTurnTour`, `startTabTour`) by making them safe no-ops; selector replaces old welcome/tutorial gateway. This is an interim implementation; verify build/deploy and browser behavior before further changes.
 - Commit: `a36de22f44fd4fc7d0f2a248c8d43702f3e39ccf`.
 - Next: run CI build/deploy; test selector rendering, selecting each card, entering prototype, and verify tabs remain accessible. Then plan modular scenario runtime before changing current stage/decision data.
+
+
+- 2026-12-22: User screenshot showed legacy tutorial overlay despite successful prior deployment. Root-cause investigation found React shell `src/main.jsx` iframe used absolute `/legacy-game.html`, which is not reliably resolved under GitHub Pages project subpath; potential stale cache also considered. Updated iframe to `${import.meta.env.BASE_URL}legacy-game.html?v=scenario-select-1` for Pages-aware path and cache-busting. Commit `290f5adf4df0edbb0ac1afd1406f61c5b8ab2666`. Need confirm Actions deploy success and user browser shows selector.
