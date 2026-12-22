@@ -866,7 +866,7 @@ function showWelcomeScreen(){
   document.getElementById("scenarioNote").textContent="Выбран сценарий: "+names[selected]+". Его полноценная кризисная механика будет подключена отдельной итерацией. Сейчас запускается действующий игровой прототип.";
   document.getElementById("scenarioEnter").disabled=false;
  }));
- document.getElementById("scenarioEnter").addEventListener("click",()=>{if(!selected)return;window.activeScenarioKey=selected;cover.remove();style.remove();switchView("overview");});
+ document.getElementById("scenarioEnter").addEventListener("click",()=>{if(!selected)return;window.activeScenarioKey=selected;cover.remove();style.remove();if(window.startScenarioRuntime){window.startScenarioRuntime(selected);}else{switchView("overview");}});
 }
 
 function startTabTour(view) { return; }
@@ -875,6 +875,7 @@ addMsg("Система","Добро пожаловать на завод. Вы �
 render();
 setTimeout(()=>showWelcomeScreen(),250);
 </script>
+<script src="./public/scenario-runtime.js?v=crisis-runtime-1"></script>
 <script>
 (function(){
  let activeTip=null, hideTimer=null;
