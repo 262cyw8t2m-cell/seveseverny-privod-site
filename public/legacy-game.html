@@ -847,98 +847,34 @@ function startIntroTour(steps, label){
  });
  tour.start();
 }
-function startWelcomeTour(){
- const steps=[
-  {view:"overview",selector:".kpis",title:"Показатели предприятия",intro:"Панель показывает бюджет, отгрузку, доверие, внедрение и сроки. Эти показатели меняются после решений."},
-  {view:"overview",selector:"#factory",title:"Карта завода",intro:"Нажимайте на таблички подразделений. Изучайте их функции, очереди и статус: штатно, риск или критично."},
-  {view:"overview",selector:"#opsPanel",title:"Тактические действия",intro:"Перед основным решением можно применить одну тактическую меру: усилить смену, поставить качество в приоритет или собрать межцеховую группу. Посмотрите на стоимость и эффект каждой меры. Она действует только в текущем ходе."},
-  {view:"decision",selector:"#view-decision .situation",title:"Рабочий раздел: решение",intro:"Сейчас без закрытия обучения плавно переходим к вкладке решения. Здесь изучите контекст, ограничения и цель управленческой задачи."},
-  {view:"decision",selector:"#options",title:"Варианты управленческого действия",intro:"Сравните три подхода по ожидаемому эффекту, ресурсам и рискам. Выбор можно изменить до подтверждения."},
-  {view:"decision",selector:"#decisionLeaders",title:"Позиции руководителей",intro:"Сопоставьте мнения руководителей. Каждый отвечает за собственную функциональную область и обозначает риски своего подразделения."},
-  {view:"decision",selector:"#confirm",title:"Подтверждение решения",intro:"Кнопка фиксирует выбранное действие. После него показатели обновятся, а следующий ход откроется в разделе решений."},
-  {view:"board",selector:"#view-board #boardLeaders",title:"Совет директоров",intro:"Переходим к совету директоров прямо внутри этого же обучения. Выберите руководителя для личного разговора или соберите всех."},
-  {view:"board",selector:"#view-board .actionRow button",title:"Общее совещание",intro:"Созовите всех четырёх руководителей и направьте коллективное обращение или поручение."},
-  {view:"board",selector:"#view-board .chatInput",title:"Диалог с руководителями",intro:"Задавайте конкретные вопросы, указывайте сроки, ограничения и ожидаемый результат. Адресат отвечает в пределах своей зоны ответственности."},
-  {view:"orders",selector:"#view-orders .gridMain",title:"Заказы и ресурсы",intro:"Следующий раздел — портфель заказов, запасы и ресурсные ограничения. Проверяйте сроки и наличие материалов."},
-  {view:"finance",selector:"#view-finance .gridMain",title:"Финансы",intro:"Изучайте бюджет, расходы и доступный резерв. Производственные улучшения должны учитывать финансовые ограничения."},
-  {view:"journal",selector:"#view-journal .gridMain",title:"Журнал решений",intro:"В журнале хранится история действий. Используйте её, чтобы оценить, как решения повлияли на ход кампании."}
- ];
- const valid=steps.filter(s=>document.querySelector(s.selector));
- if(!valid.length||typeof introJs!=="function"){console.warn("Не удалось запустить вводное обучение: Intro.js или цели не найдены.");return;}
- globalWelcomeTourActive=true;
- let currentView="overview";
- const tour=introJs();
- tour.setOptions({
-  steps:valid.map(s=>({element:document.querySelector(s.selector),title:s.title,intro:s.intro,position:s.position||"auto"})),
-  nextLabel:"Далее →",prevLabel:"← Назад",doneLabel:"Завершить обучение",skipLabel:"Пропустить",
-  tooltipClass:"sp-intro-tooltip",highlightClass:"sp-intro-highlight",
-  showProgress:true,showBullets:true,showStepNumbers:false,exitOnOverlayClick:false,
-  scrollToElement:true,scrollPadding:18,overlayOpacity:0.72,disableInteraction:false
- });
- // Один экземпляр Intro.js ведёт сквозь вкладки. Не запускаем отдельные туры вкладок.
- tour.onbeforechange(function(target){
-  const step=valid.find(s=>document.querySelector(s.selector)===target) ||
-             valid.find(s=>s.selector && target && target.matches && target.matches(s.selector));
-  if(step&&step.view!==currentView){
-   currentView=step.view;
-   switchView(currentView);
-   // switchView/render may recalculate layout; refresh the same tour after DOM settles.
-   setTimeout(()=>{if(globalWelcomeTourActive&&typeof tour.refresh==="function")tour.refresh();},80);
-  }
- });
- tour.onafterchange(function(target){
-  if(target&&target.scrollIntoView)target.scrollIntoView({block:"center",behavior:"auto"});
-  setTimeout(()=>{
-   if(globalWelcomeTourActive&&typeof tour.refresh==="function")tour.refresh();
-   const tip=document.querySelector(".introjs-tooltip");
-   if(tip){
-    tip.style.maxWidth="calc(100vw - 20px)";
-    tip.style.width="min(440px, calc(100vw - 20px))";
-   }
-   // Intro.js owns placement relative to the highlighted element; no hard-coded corner coordinates.
-  },100);
- });
- tour.oncomplete(function(){globalWelcomeTourActive=false;switchView("overview");});
- tour.onexit(function(){globalWelcomeTourActive=false;switchView("overview");});
- tour.start();
-}
-function startTurnTour(){
- if(game.done)return;
- switchView("decision");
- startIntroTour([
-  {element:document.getElementById("turnPill"),title:`Ход ${game.turn+1} из 8`,intro:"Номер и тема текущего хода. Кампания состоит из восьми последовательных управленческих решений."},
-  {element:document.querySelector("#view-decision .situation"),title:"Управленческая задача",intro:"Внимательно изучите контекст, проблему и цель этого хода. Ситуации меняются от диагностики до кризиса и оценки итогов."},
-  {element:document.getElementById("options"),title:"Три варианта действий",intro:"Выберите один из трёх подходов. В описании указаны логика решения и ожидаемые последствия. Вариант можно поменять до подтверждения."},
-  {element:document.getElementById("decisionLeaders"),title:"Позиции руководителей",intro:"Сопоставьте взгляды руководителей. Каждый отвечает за свой участок и может обратить внимание на риски в своей зоне."},
-  {element:document.getElementById("confirm"),title:"Зафиксировать решение",intro:"После выбора нажмите «Подтвердить решение». Показатели кампании обновятся, а вы останетесь в разделе решений следующего хода."}
- ],"turn");
-}
+function startWelcomeTour(){ return; }
+function startTurnTour(){ return; }
 
 
 const tourVisited=new Set();
 function showWelcomeScreen(){
  const cover=document.createElement("div");cover.id="welcomeScreen";
- cover.innerHTML=`<div class="welcomePanel"><div class="welcomeEyebrow">УПРАВЛЕНЧЕСКИЙ СИМУЛЯТОР · ПИЛОТНАЯ КАМПАНИЯ</div><h1>Северный привод</h1><h2>Завод меняется.<br>С ваших решений.</h2><p>Возьмите управление производством, согласуйте работу подразделений и проведите предприятие через восемь управленческих ходов.</p><div class="welcomeFacts"><span>8 управленческих ходов</span><span>6 млн ₽ стартовый бюджет</span><span>Команда руководителей</span></div><button id="welcomeStart" class="primary">Начать управление →</button><div class="welcomeFoot">Вводное обучение появится сразу после входа</div></div>`;
+ const style=document.createElement("style");
+ style.textContent=`#scenarioSelect{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 10%,#1d3a50ee,#06101af7 68%);overflow:auto}#scenarioSelect .scenarioPanel{width:min(1040px,100%);background:linear-gradient(145deg,#122432,#0b1722);border:1px solid #35536a;border-radius:20px;padding:clamp(20px,4vw,38px);box-shadow:0 24px 80px #0009}#scenarioSelect .scenarioEyebrow{font-size:11px;letter-spacing:.16em;color:#83c9ef;font-weight:700}#scenarioSelect h1{font-size:clamp(30px,5vw,48px);margin:8px 0 4px;letter-spacing:-.04em}#scenarioSelect .scenarioLead{color:#a9bdcc;max-width:760px;margin:0 0 24px;line-height:1.65}#scenarioSelect .scenarioCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}#scenarioSelect .scenarioCard{display:flex;flex-direction:column;gap:12px;padding:18px;border:1px solid #2b465a;border-radius:14px;background:#0d1b27;min-height:250px}#scenarioSelect .scenarioCard h2{font-size:17px;margin:0}#scenarioSelect .scenarioCard p{color:#a6bac9;font-size:13px;line-height:1.55;margin:0;flex:1}#scenarioSelect .scenarioCard .scenarioTag{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#7ebfe6}#scenarioSelect .scenarioCard button{width:100%;background:#19384e;border-color:#416983;font-weight:700}#scenarioSelect .scenarioNote{margin-top:18px;border-top:1px solid #263d4e;padding-top:14px;color:#8da5b7;font-size:12px;line-height:1.55}#scenarioSelect .scenarioChosen{border-color:#68bce8;box-shadow:0 0 0 1px #68bce8 inset}#scenarioSelect .scenarioCard button:disabled{opacity:.45}@media(max-width:760px){#scenarioSelect .scenarioCards{grid-template-columns:1fr}#scenarioSelect .scenarioCard{min-height:0}}`;
+ document.head.appendChild(style);
+ cover.innerHTML=`<div id="scenarioSelect"><div class="scenarioPanel"><div class="scenarioEyebrow">УПРАВЛЕНЧЕСКИЙ СИМУЛЯТОР · СЕВЕРНЫЙ ПРИВОД</div><h1>Выберите кризисный сценарий</h1><p class="scenarioLead">Каждый сценарий — отдельная управленческая ситуация. Изучите вводные и выберите проблему, которую предстоит решать генеральному директору.</p><div class="scenarioCards"><article class="scenarioCard" data-scenario="finance"><div class="scenarioTag">Сценарий 01 · Финансы</div><h2>Завод на грани</h2><p>Финансирование сокращено, денежного потока не хватает на текущие обязательства. Нужно сохранить ликвидность и не допустить остановки производства.</p><button type="button">Выбрать сценарий</button></article><article class="scenarioCard" data-scenario="supply"><div class="scenarioTag">Сценарий 02 · Снабжение</div><h2>Поставщик ушёл</h2><p>Ключевой иностранный поставщик прекратил поставки. Необходимо подобрать отечественную альтернативу, подтвердить качество и восстановить стабильное снабжение.</p><button type="button">Выбрать сценарий</button></article><article class="scenarioCard" data-scenario="staff"><div class="scenarioTag">Сценарий 03 · Персонал и технологии</div><h2>Людей не хватает</h2><p>Дефицит производственных работников увеличивает нагрузку и ограничивает выпуск. Предстоит оценить найм, обучение, автоматизацию и реальные ИИ-решения.</p><button type="button">Выбрать сценарий</button></article></div><div class="scenarioNote" id="scenarioNote">Сценарии и кризисные механики внедряются поэтапно. На этом промежуточном шаге выбор сохраняется как настройка запуска, а игровая кампания пока использует действующий прототип. Обучение отключено.</div><div style="display:flex;justify-content:flex-end;margin-top:16px"><button id="scenarioEnter" class="primary" disabled>Войти в текущий прототип →</button></div></div></div>`;
  document.body.appendChild(cover);
- document.getElementById("welcomeStart").addEventListener("click",()=>{cover.remove();switchView("overview");setTimeout(()=>startWelcomeTour(),350)});
+ let selected=null;
+ cover.querySelectorAll(".scenarioCard").forEach(card=>card.querySelector("button").addEventListener("click",()=>{
+  selected=card.dataset.scenario;
+  cover.querySelectorAll(".scenarioCard").forEach(x=>x.classList.toggle("scenarioChosen",x===card));
+  const names={finance:"Финансовый кризис",supply:"Импортозамещение",staff:"Кадровый кризис и внедрение ИИ"};
+  document.getElementById("scenarioNote").textContent="Выбран сценарий: "+names[selected]+". Его полноценная кризисная механика будет подключена отдельной итерацией. Сейчас запускается действующий игровой прототип.";
+  document.getElementById("scenarioEnter").disabled=false;
+ }));
+ document.getElementById("scenarioEnter").addEventListener("click",()=>{
+  if(!selected)return;
+  window.activeScenarioKey=selected;
+  cover.remove();style.remove();switchView("overview");
+ });
 }
-function startTabTour(view){
- if(tourVisited.has(view)||typeof introJs!=="function")return;
- tourVisited.add(view);
- const section=document.getElementById("view-"+view);if(!section)return;
- const firstCard=section.querySelector(".card,.cardBody,.situation");
- const candidates={
-  decision:[["#view-decision .situation","Ситуация и задача","Сначала изучите вводные текущего хода: в них описаны проблема, ограничения и ожидаемый результат."],["#options","Варианты решения","Сравните доступные подходы. Выберите вариант, который соответствует вашим приоритетам и ресурсам."],["#decisionLeaders","Мнения руководителей","Оцените замечания руководителей: каждый отвечает за свою функциональную область."],["#confirm","Подтверждение","Зафиксируйте решение. После этого изменятся показатели и начнётся следующий ход."]],
-  board:[["#view-board .card","Совет директоров","Здесь можно обсудить ситуацию с руководителями. Их позиции различаются в зависимости от ответственности и интересов подразделения."],["#view-board textarea","Сообщение руководителям","Напишите вопрос или поручение. Уточняйте сроки, риски, ресурсы и ожидаемый результат."],["#view-board button","Управление обсуждением","Используйте элементы раздела для выбора адресата и проведения обсуждения."]],
-  orders:[["#view-orders .card","Заказы и ресурсы","Раздел показывает состояние заказов, запасов и производственных ограничений."],["#view-orders table","#Заказы и показатели","Смотрите на сроки, доступность ресурсов и узкие места: дефицит может остановить выпуск."]],
-  finance:[["#view-finance .card","Финансовая панель","Оцените бюджет, расходы и доступный резерв. Финансовые решения отражаются на возможности поддерживать производство."],["#view-finance table","Структура финансов","Сравнивайте статьи затрат и доступные средства, прежде чем брать на себя новые обязательства."]],
-  journal:[["#view-journal .card","Журнал решений","Здесь сохраняется история принятых решений и их последствий. Используйте её, чтобы увидеть, какие действия повлияли на результат."]],
-  dialog:[["#view-dialog .card","Коммуникации","Раздел предназначен для общения с руководителями. Формулируйте конкретные вопросы, чтобы получить предметную позицию по зоне ответственности."]]
- };
- let steps=(candidates[view]||[]).map(([sel,title,intro])=>({element:section.querySelector(sel),title,intro})).filter(s=>s.element);
- if(!steps.length&&firstCard)steps=[{element:firstCard,title:"Раздел "+({decision:"Текущее решение",board:"Совет директоров",orders:"Заказы и ресурсы",finance:"Финансы",journal:"Журнал решений",dialog:"Коммуникации"}[view]||view),intro:"Изучите информацию раздела. Используйте её при принятии управленческих решений."}];
- if(steps.length)setTimeout(()=>startIntroTour(steps,"tab-"+view),320);
-}
+
+function startTabTour(view){ return; }
 
 addMsg("Система","Добро пожаловать на завод. Вы директор. Начните с решения первого хода и используйте совет директоров, чтобы сопоставить позиции.",false);
 render();
