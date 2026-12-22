@@ -44,8 +44,37 @@
  window.confirmDecision=function(){
   if(!window.scenarioRuntimeActive||!game.scenario){return originalConfirm();}
   if(game.selected===null||game.done)return;
-  const st=stage(),idx=game.selected,opt=st.opts[idx],eff=st.effects[idx],m=game.scenario.metrics;
+  const st=stage(),idx=game.selected,opt=st.opts[idx],eff={...st.effects[idx]},m=game.scenario.metrics;
   const before={...m};
+  // Cross-stage decision dependencies make choices have downstream consequences.
+  if(!game.scenario.decisions)game.scenario.decisions={};
+  const prior=game.scenario.decisions;
+  let dependencyNote="";
+  if(game.scenario.key==="finance"){
+    if(st.code==="F1")prior.cashPlan=idx;
+    if(st.code==="F2"&&prior.cashPlan===0&&idx!==2){eff.cash+=0.15;eff.confidence+=2;eff.risk-=4;dependencyNote="Платёжный календарь из этапа F1 помог согласовать адресные условия с кредиторами.";}
+    if(st.code==="F4"&&prior.cashPlan===0&&idx===0){eff.cash+=0.2;eff.progress+=3;dependencyNote="Ранжирование платежей и сверка обязательств ускорили возврат дебиторской задолженности.";}
+    if(st.code==="F3"&&prior.cashPlan===2){eff.continuity-=4;eff.risk+=5;dependencyNote="Ранее замороженные закупки создали дополнительную нагрузку при снижении затрат.";}
+  }
+  if(game.scenario.key==="supply"){
+    if(st.code==="S2")prior.supplierSearch=idx;
+    if(st.code==="S3")prior.qualification=idx;
+    if(st.code==="S4"&&prior.qualification===2){eff.cash-=0.2;eff.continuity-=8;eff.confidence-=8;eff.risk+=15;dependencyNote="Переход к серии без испытаний привёл к усиленному входному контролю, задержкам и риску несоответствия.";}
+    if(st.code==="S4"&&prior.qualification!==2&&prior.supplierSearch===0&&idx===1){eff.continuity+=4;eff.confidence+=2;eff.risk-=4;dependencyNote="Конкурирующий пул поставщиков и подтверждённая квалификация позволили разделить объём устойчивее.";}
+    if(st.code==="S5"&&prior.qualification===2){eff.continuity-=5;eff.risk+=8;dependencyNote="Незакрытые риски технической квалификации сохраняются в серийных поставках.";}
+  }
+  if(game.scenario.key==="staff"){
+    if(st.code==="H3")prior.technology=idx;
+    if(st.code==="H4"){
+      if(prior.technology===0&&idx===0){eff.continuity+=5;eff.confidence+=3;eff.risk-=5;dependencyNote="Пилот роботизированной ячейки с критериями остановки подтвердил управляемый переход.";}
+      if(prior.technology===0&&idx===1){eff.continuity-=4;eff.risk+=7;dependencyNote="Расширение роботизации до полноценного пилота повысило риск интеграции и остановок.";}
+      if(prior.technology===1&&idx===0){eff.confidence+=3;eff.risk-=4;dependencyNote="Пилот машинного зрения подтвердил критерии качества, но не устранил дефицит сборщиков.";}
+      if(prior.technology===2&&idx===0){eff.progress+=3;eff.confidence+=2;dependencyNote="Пилот Siemens Industrial Copilot показал эффект в инженерных задачах; производственный дефицит остаётся.";}
+      if(prior.technology===2&&idx===1){eff.cash-=0.2;eff.risk+=5;dependencyNote="Масштабирование инженерного ИИ без ограниченного пилота увеличило расходы и интеграционные риски.";}
+    }
+    if(st.code==="H5"&&prior.technology===1){eff.continuity-=3;dependencyNote="Машинное зрение улучшает контроль качества, но требует отдельного решения по нехватке рабочих рук.";}
+  }
+  if(dependencyNote)game.scenario.lastDependency=dependencyNote;
   // Scenario-specific capability tracks: choices affect the operating solution, not only generic KPIs.
   const profileTracks={
    finance:{labels:["Платёжная дисциплина","Надёжность критичных поставок","Контроль затрат"],values:[45,45,45],
@@ -63,7 +92,7 @@
   const profileImpact=profile.labels.map((label,j)=>label+": "+(trackChanges[j]>=0?"+":"")+trackChanges[j]+" п.п. (текущее значение "+m.special[j]+")").join("; ");
   m.cash=Math.max(0,+(m.cash+eff.cash).toFixed(2));m.continuity=Math.max(0,Math.min(100,m.continuity+eff.continuity));m.confidence=Math.max(0,Math.min(100,m.confidence+eff.confidence));m.progress=Math.max(0,Math.min(100,m.progress+eff.progress));m.risk=Math.max(0,Math.min(100,m.risk+eff.risk));
   game.money=m.cash;game.shipped=m.continuity;game.trust=m.confidence;game.impl=m.progress;game.late=m.risk;
-  const impact="Профильное последствие: "+profileImpact+".\\n\\nПоследствия выбранного действия: денежный резерв "+(eff.cash>=0?"+":"")+eff.cash.toFixed(2).replace(".",",")+" млн ₽; устойчивость выпуска "+(eff.continuity>=0?"+":"")+eff.continuity+" п.п.; доверие "+(eff.confidence>=0?"+":"")+eff.confidence+" п.п.; прогресс кризисного плана "+(eff.progress>=0?"+":"")+eff.progress+" п.п.; критические риски "+(eff.risk>=0?"+":"")+eff.risk+" п.п.";
+  const impact=(dependencyNote?dependencyNote+"\\n\\n":"")+"Профильное последствие: "+profileImpact+".\\n\\nПоследствия выбранного действия: денежный резерв "+(eff.cash>=0?"+":"")+eff.cash.toFixed(2).replace(".",",")+" млн ₽; устойчивость выпуска "+(eff.continuity>=0?"+":"")+eff.continuity+" п.п.; доверие "+(eff.confidence>=0?"+":"")+eff.confidence+" п.п.; прогресс кризисного плана "+(eff.progress>=0?"+":"")+eff.progress+" п.п.; критические риски "+(eff.risk>=0?"+":"")+eff.risk+" п.п.";
   game.journal.push({stage:st.code,choice:opt[0],effect:opt[2]+" "+impact});game.chosen.push(idx);
   document.getElementById("impactTitle").textContent="ЭТАП "+(game.turn+1)+" · ПОСЛЕДСТВИЯ РЕШЕНИЯ";
   document.getElementById("impactCopy").textContent=opt[2]+"\n\n"+impact;
