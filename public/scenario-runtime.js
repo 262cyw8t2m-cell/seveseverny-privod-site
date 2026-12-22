@@ -102,8 +102,8 @@
   const trackRow=profile.gains[game.turn]||[0,0,0];
   const trackChanges=trackRow.map((v,j)=>idx===0?v:idx===1?Math.round(v*.65):Math.round(-v*.8));
   if(!game.scenario.special)game.scenario.special=[...profile.values];
-  game.scenario.metrics.special=game.scenario.special;
   game.scenario.special=game.scenario.special.map((v,j)=>Math.max(0,Math.min(100,v+trackChanges[j])));
+  game.scenario.metrics.special=[...game.scenario.special];
   m.special=[...game.scenario.special];
   const profileImpact=profile.labels.map((label,j)=>label+": "+(trackChanges[j]>=0?"+":"")+trackChanges[j]+" п.п. (текущее значение "+m.special[j]+")").join("; ");
   m.cash=Math.max(0,+(m.cash+eff.cash).toFixed(2));m.continuity=Math.max(0,Math.min(100,m.continuity+eff.continuity));m.confidence=Math.max(0,Math.min(100,m.confidence+eff.confidence));m.progress=Math.max(0,Math.min(100,m.progress+eff.progress));m.risk=Math.max(0,Math.min(100,m.risk+eff.risk));
@@ -143,12 +143,7 @@ document.getElementById("money").textContent=m.cash.toFixed(2).replace(".",",")+
   }
 
   const crisisNames={finance:"ФИНАНСОВЫЙ КРИЗИС",supply:"КРИЗИС СНАБЖЕНИЯ",staff:"КАДРОВЫЙ КРИЗИС"};
-  document.getElementById("turnPill").textContent=game.done?"КРИЗИС ЗАВЕРШЕН":crisisNames[game.scenario.key]+" · ЭТАП "+(game.turn+1)+"/"+scenarios[game.scenario.key].stages.length+" · "+stageNow.code+" — "+stageNow.name.toUpperCase();
-  const kpis=document.querySelector(".kpis");
-  if(kpis){
-   let tracks=document.getElementById("crisisProfileKpis");
-   if(!tracks){tracks=document.createElement("div");tracks.id="crisisProfileKpis";tracks.style.cssText="display:contents";kpis.appendChild(tracks);}
-   tracks.innerHTML=crisisVisual.metrics.map((metric,j)=>"<div class='kpi' style='border-color:"+crisisVisual.accent+"55;background:linear-gradient(145deg,"+crisisVisual.wash+",#0d1a26)'><div class='label' style='color:"+crisisVisual.accent+"'>"+metric[0]+"</div><div class='value' style='color:"+crisisVisual.accent+"'>"+profileVals[j]+"/100</div><div style='height:5px;border-radius:8px;background:#263b4b;overflow:hidden;margin:6px 0'><div style='height:100%;width:"+profileVals[j]+"%;background:"+crisisVisual.accent+";transition:width .3s'></div></div><div class='sub'>"+metric[1]+"</div></div>").join("");
-  }
+  document.getElementById("turnPill").textContent=game.done?"КРИЗИС ЗАВЕРШЕН":"ХОД "+Math.min(game.turn+1,scenarios[game.scenario.key].stages.length)+" / "+scenarios[game.scenario.key].stages.length+" · "+stageNow.code+" — "+stageNow.name.toUpperCase();
+  const topTracks=document.getElementById("crisisProfileKpis");if(topTracks)topTracks.remove();
  };
 })();
