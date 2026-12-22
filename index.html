@@ -565,6 +565,9 @@ h2,h3{font-weight:700!important}
 #view-overview .factory{height:calc(100vh - 54px)!important;min-height:640px!important;max-height:none!important}
 #view-overview .factoryPhoto{background-size:cover!important;background-position:center center!important}
 #view-overview .sceneLegend{z-index:6}
+
+/* Board team reserve panel */
+.teamReserve{margin:14px 0;padding:13px;border:1px solid #29465b;border-radius:10px;background:#0b1a26}.reserveHead{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px}.reserveHead span{font-size:11px;color:var(--muted)}.reserveGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.reserveRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,170px) auto;gap:8px;align-items:center;padding:9px;border:1px solid #20394b;border-radius:8px;background:#102231}.reserveRole small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.reserveRow select{min-width:0;background:#0b1722;color:#dcebf5;border:1px solid #35536a;border-radius:6px;padding:7px;font:inherit;font-size:12px}.reserveRow button{padding:7px 10px;font-size:12px}@media(max-width:850px){.reserveGrid{grid-template-columns:1fr}.reserveRow{grid-template-columns:minmax(0,1fr) minmax(100px,150px) auto}}
 </style>
 </head>
 <body><div class="shell">
@@ -618,6 +621,7 @@ h2,h3{font-weight:700!important}
 <section class="panelSection" id="view-board"><div class="gridMain">
  <div class="card"><div class="cardHead"><h2>Совет директоров</h2><span class="eyebrow">Выберите руководителя для личного совещания</span></div>
  <div class="cardBody"><div class="leaders directorPicker" id="boardLeaders"></div>
+ <div class="teamReserve" id="teamReserve"><div class="reserveHead"><strong>Резерв руководителей</strong><span>5 кандидатов на каждую должность</span></div><div class="reserveGrid" id="reserveGrid"></div></div>
  <div class="actionRow"><button class="primary" onclick="startGroupMeeting()">Созвать общее совещание · все 6 руководителей</button></div>
  <div class="meetingTitle" id="meetingTitle">Личное совещание · выберите руководителя</div>
  <div class="chatbox" id="boardChat"></div>
@@ -670,6 +674,31 @@ const leaders=[
 {name:"Андрей Миронов",role:"Технический директор",stance:"За качество и надежность технологии",line:"Отвечаю за техническое состояние оборудования, качество, испытания и технологические риски.",focus:"technical"},
 {name:"Елена Орлова",role:"Директор по цифровизации и автоматизации",stance:"За эффективное внедрение изменений",line:"Оцениваю автоматизацию, цифровые инструменты, готовность процессов и эффект внедрения.",focus:"digital"}
 ];
+const candidatePool=[
+["Павел Громов","Алексей Воронов","Сергей Никитин","Виктор Лебедев","Дмитрий Фомин"],
+["Татьяна Смирнова","Максим Егоров","Анна Кузнецова","Роман Серов","Наталья Волкова"],
+["Екатерина Павлова","Михаил Зайцев","Ольга Морозова","Артём Белкин","Светлана Ильина"],
+["Илья Ковалёв","Вера Андреева","Кирилл Захаров","Юлия Федорова","Георгий Макаров"],
+["Константин Орлов","Мария Васильева","Евгений Титов","Людмила Семёнова","Борис Комаров"],
+["Александр Белов","Дарья Николаева","Пётр Киселёв","Алина Жукова","Владислав Павлов"]
+];
+function renderCandidates(){
+ const host=document.getElementById("reserveGrid");if(!host)return;
+ host.innerHTML=leaders.map((l,i)=>'<div class="reserveRow"><div class="reserveRole"><strong>'+l.role+'</strong><small>Действующий руководитель: '+l.name+'</small></div><select id="candidateSelect'+i+'" aria-label="Кандидат на должность '+l.role+'">'+candidatePool[i].map((n,j)=>'<option value="'+j+'">'+n+'</option>').join("")+'</select><button class="secondary" onclick="replaceDirector('+i+')">Назначить</button></div>').join("");
+}
+function replaceDirector(index){
+ const select=document.getElementById("candidateSelect"+index);if(!select)return;
+ const candidate=candidatePool[index][Number(select.value)];
+ const previous=leaders[index].name;
+ leaders[index].name=candidate;
+ leaders[index].line="Назначен(а) на должность. "+leaders[index].line;
+ renderCandidates();
+ const board=document.getElementById("boardLeaders");
+ board.innerHTML=leaders.map((l,i)=>'<div class="leader" onclick="selectDirector('+i+')"><div class="name">'+l.name+'</div><div class="role">'+l.role+'</div><div class="quote">'+l.line+'</div><div class="stance">'+l.stance+'</div></div>').join("");
+ document.getElementById("boardChat").innerHTML="";
+ selectDirector(index);
+ const box=document.getElementById("boardChat"),d=document.createElement("div");d.className="msg";d.innerHTML='<span class="by"></span><span class="body"></span>';d.querySelector(".by").textContent="Кадровое решение";d.querySelector(".body").textContent=previous+" освобождает должность; "+candidate+" назначен(а) на роль «"+leaders[index].role+"». Учитывайте адаптацию нового руководителя в последующих обсуждениях.";box.appendChild(d);
+}
 let game={turn:0,money:6,shipped:0,trust:55,impl:0,late:0,selected:null,done:false,journal:[],orderShip:[0,0,0],chosen:[],opsUsed:false,opsNote:""};
 const orders=[{id:"СП-41",client:"Лифтстрой",qty:5,due:2},{id:"СП-42",client:"Невский квартал",qty:10,due:5},{id:"СП-43",client:"Полярный порт",qty:11,due:8}];
 const fmt=x=>x.toFixed(1).replace(".",",");
@@ -694,6 +723,7 @@ document.getElementById("shipSub").textContent=game.late?`${game.late} зака�
 document.getElementById("miniLeaders").innerHTML=leaders.map((l,i)=>`<div class="leader"><div class="name">${l.name}</div><div class="role">${l.role}</div><div class="quote">${l.line}</div><div class="stance">${l.stance}</div></div>`).join("");
 document.getElementById("decisionLeaders").innerHTML=leaders.map(l=>`<div class="leader"><div class="name">${l.name}</div><div class="role">${l.role}</div><div class="quote">${l.line}</div><div class="stance">${l.stance}</div></div>`).join("");
 document.getElementById("boardLeaders").innerHTML=leaders.map((l,i)=>`<div class="leader" onclick="selectDirector(${i})"><div class="name">${l.name}</div><div class="role">${l.role}</div><div class="quote">${l.line}</div><div class="stance">${l.stance}</div></div>`).join("");
+renderCandidates();
 if(!document.querySelector("#boardLeaders .selected"))selectDirector(selectedDirector);
 document.getElementById("chatLeaders").innerHTML=leaders.map(l=>`<div class="orderRow"><div><strong>${l.name}</strong><small>${l.role}</small></div><span>●</span></div>`).join("");
 document.getElementById("decisionTitle").textContent=st.title;document.getElementById("decisionDesc").textContent=st.text;document.getElementById("decisionTag").textContent=st.tag;document.getElementById("decisionHeading").textContent=`Решение ${st.code} · ${st.name}`;
