@@ -19,7 +19,7 @@ main{min-width:0;padding:20px clamp(12px,2.4vw,32px) 28px}.topbar{display:flex;a
 .situation{border:1px solid #6c542c;background:linear-gradient(135deg,#302619,#1a2025);border-radius:11px;padding:13px;margin-bottom:13px}.situation .tag{font-size:10px;color:#f0c77b;letter-spacing:.1em;text-transform:uppercase}.situation h3{font-size:18px;margin:6px 0}.situation p{color:#c6cbd0;margin:6px 0 0;font-size:12px}
 .decision{display:flex;gap:11px;align-items:flex-start;text-align:left;width:100%;margin:8px 0;background:#122635;border-color:#2b4558;padding:12px}.decision .letter{display:grid;place-items:center;min-width:27px;height:27px;border-radius:7px;background:#24455b;color:#bde6ff;font-weight:800}.decision strong{display:block;font-size:12px}.decision small{display:block;color:#9eb3c3;font-size:11px;margin-top:3px}.decision.selected{border-color:#72c6f3;background:#1a3b50;box-shadow:inset 0 0 0 1px #72c6f333}.decision.selected .letter{background:#3a83ad;color:white}
 .actionRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.primary{background:#23628a;border-color:#3986b2;font-weight:700}.primary:hover{background:#2b79a8}.secondary{background:#152a38}
-.leaders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.leader{border:1px solid #2a4354;border-radius:10px;padding:10px;background:#10212e}.leader .name{font-size:12px;font-weight:700}.leader .role{font-size:10px;color:var(--muted);margin:2px 0 6px}.leader .quote{font-size:11px;color:#c3d0d9}.leader .stance{font-size:10px;color:#e5b96c;margin-top:7px}
+.leaders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.leader{border:1px solid #2a4354;border-radius:10px;padding:10px;background:#10212e;display:flex;gap:10px;align-items:flex-start}.leaderPortrait{width:58px;height:58px;object-fit:cover;border-radius:9px;border:1px solid #38566b;flex:0 0 58px}.leaderIdentity{min-width:0;flex:1}.leader .name{font-size:12px;font-weight:700}.leader .role{font-size:10px;color:var(--muted);margin:2px 0 6px}.leader .quote{font-size:11px;color:#c3d0d9}.leader .stance{font-size:10px;color:#e5b96c;margin-top:7px}.leaderProfileToggle{margin-top:8px;padding:4px 8px;font-size:10px;background:#142b3a;border:1px solid #35566d;border-radius:6px;color:#a9d8f3;cursor:pointer}.leaderProfile{margin-top:7px;padding:8px;background:#0b1a25;border:1px solid #2c4659;border-radius:7px;color:#c7d7e3;font-size:11px;line-height:1.5}.reserveRow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.reserveCurrentPortrait{display:block;width:46px;height:46px;object-fit:cover;border-radius:8px;margin-top:6px}.candidateChooser{flex:1;min-width:260px}.candidateStrip{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px}.candidateFace{width:65px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px;border:1px solid #2b465a;border-radius:7px;background:#0c1a25;color:#c5d6e2;font-size:9px;cursor:pointer}.candidateFace img{width:38px;height:38px;border-radius:50%;object-fit:cover}.candidateFace.chosen{border-color:#65b9e8;background:#16364b;box-shadow:0 0 0 1px #65b9e8 inset}.candidateChooser select{width:100%}
 .panelSection{display:none}.panelSection.active{display:block}.orderRow{display:grid;grid-template-columns:1fr auto;gap:8px;border-bottom:1px solid #263c4d;padding:11px 0}.orderRow:last-child{border:0}.orderRow small{display:block;color:var(--muted)}.progress{height:6px;background:#233746;border-radius:99px;overflow:hidden;margin-top:6px}.progress span{display:block;height:100%;background:linear-gradient(90deg,#3b9dd2,#75d1b0)}
 .chatbox{height:230px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:10px;background:#091620;border:1px solid #253b4c;border-radius:9px}.msg{max-width:92%;padding:9px 11px;border-radius:10px;background:#172b3b;font-size:12px}.msg.me{align-self:flex-end;background:#214d6b}.msg .by{display:block;font-size:10px;color:#9ab7ca;margin-bottom:3px}.chatInput{display:flex;gap:7px;margin-top:8px}.chatInput input{min-width:0;flex:1;background:#0b1924;color:var(--text);border:1px solid #30495c;border-radius:8px;padding:10px}
 .journalItem{border-left:2px solid #3c7ba2;padding:7px 0 7px 11px;margin:8px 0;color:#bdcbd5;font-size:12px}.journalItem small{display:block;color:#829aaa}
@@ -667,12 +667,12 @@ const impactBeats=[
 ["Регламент закрепил ответственность. Новый порядок становится частью ежедневной работы.","Усиление отгрузки помогло клиентам, но устойчивость процесса ещё требует внимания.","Мастера получили больше самостоятельности. Доверие выросло, вместе с ним — ответственность за результат."]
 ];
 const leaders=[
-{name:"Марина Соколова",role:"Директор по производству",stance:"За стабильный выпуск",line:"Слежу за загрузкой участков, узкими местами и выполнением производственного плана.",focus:"production"},
-{name:"Олег Власов",role:"Финансовый директор",stance:"За финансовую устойчивость",line:"Контролирую денежный резерв, затраты, обязательства и финансовые риски.",focus:"finance"},
-{name:"Ирина Белова",role:"Директор по персоналу",stance:"За подготовку и устойчивость команды",line:"Отвечаю за кадровую обеспеченность, обучение, мотивацию и нагрузку сотрудников.",focus:"hr"},
-{name:"Денис Крылов",role:"Директор по снабжению и логистике",stance:"За надежность поставок",line:"Контролирую комплектующие, поставщиков, запасы и график отгрузок.",focus:"supply"},
-{name:"Андрей Миронов",role:"Технический директор",stance:"За качество и надежность технологии",line:"Отвечаю за техническое состояние оборудования, качество, испытания и технологические риски.",focus:"technical"},
-{name:"Елена Орлова",role:"Директор по цифровизации и автоматизации",stance:"За эффективное внедрение изменений",line:"Оцениваю автоматизацию, цифровые инструменты, готовность процессов и эффект внедрения.",focus:"digital"}
+{name:"Марина Соколова",role:"Директор по производству",stance:"За стабильный выпуск",line:"Слежу за загрузкой участков, узкими местами и выполнением производственного плана.",focus:"production",gender:"female",portrait:"women/44",character:"Практичная, собранная и требовательная к срокам. Быстро замечает узкие места, предпочитает решения, которые сохраняют ритм выпуска. В споре опирается на фактическую загрузку и план."},
+{name:"Олег Власов",role:"Финансовый директор",stance:"За финансовую устойчивость",line:"Контролирую денежный резерв, затраты, обязательства и финансовые риски.",focus:"finance",gender:"male",portrait:"men/32",character:"Рациональный, осторожный и аналитичный. Проверяет финансовые последствия и запас ликвидности, не любит необоснованные расходы. Готов поддержать риск, если понятны расчёт и предел потерь."},
+{name:"Ирина Белова",role:"Директор по персоналу",stance:"За подготовку и устойчивость команды",line:"Отвечаю за кадровую обеспеченность, обучение, мотивацию и нагрузку сотрудников.",focus:"hr",gender:"female",portrait:"women/68",character:"Эмпатичная, внимательная к людям и последовательная. Учитывает нагрузку, компетенции и мотивацию; предупреждает о выгорании и сопротивлении изменениям. Предпочитает устойчивые кадровые решения."},
+{name:"Денис Крылов",role:"Директор по снабжению и логистике",stance:"За надежность поставок",line:"Контролирую комплектующие, поставщиков, запасы и график отгрузок.",focus:"supply",gender:"male",portrait:"men/54",character:"Оперативный, настойчивый и ориентированный на договорённости. Сверяет сроки, запасы и риски поставщиков. Ищет резервные варианты, но не считает непроверенную замену надёжной."},
+{name:"Андрей Миронов",role:"Технический директор",stance:"За качество и надежность технологии",line:"Отвечаю за техническое состояние оборудования, качество, испытания и технологические риски.",focus:"technical",gender:"male",portrait:"men/75",character:"Сдержанный, точный и принципиальный в вопросах безопасности. Требует испытаний и подтверждения качества. Не поддерживает запуск изменений без критериев контроля."},
+{name:"Елена Орлова",role:"Директор по цифровизации и автоматизации",stance:"За эффективное внедрение изменений",line:"Оцениваю автоматизацию, цифровые инструменты, готовность процессов и эффект внедрения.",focus:"digital",gender:"female",portrait:"women/21",character:"Любознательная, системная и открытая новшествам. Ищет возможности автоматизации, но оценивает готовность процессов, обучение и измеримый эффект. Предпочитает пилот перед масштабированием."}
 ];
 const candidatePool=[
 ["Павел Громов","Алексей Воронов","Сергей Никитин","Виктор Лебедев","Дмитрий Фомин"],
@@ -682,22 +682,48 @@ const candidatePool=[
 ["Константин Орлов","Мария Васильева","Евгений Титов","Людмила Семёнова","Борис Комаров"],
 ["Александр Белов","Дарья Николаева","Пётр Киселёв","Алина Жукова","Владислав Павлов"]
 ];
+function candidateGender(index,j){
+ const genders=[["male","male","male","male","male"],["female","male","female","male","female"],["female","male","female","male","female"],["male","female","male","female","male"],["male","female","male","female","male"],["male","female","male","female","male"]];
+ return genders[index][j];
+}
+function candidatePortrait(index,j){
+ const gender=candidateGender(index,j)==="female"?"women":"men";
+ const photoIndex=((index*13+j*17+7)%99)+1;
+ return "https://randomuser.me/api/portraits/"+gender+"/"+photoIndex+".jpg";
+}
+function leaderCardHTML(l,i,clickable){
+ const img='<img class="leaderPortrait" src="https://randomuser.me/api/portraits/'+(l.gender==="female"?"women":"men")+'/'+(l.portrait||"men/32").split("/").pop()+'.jpg" alt="Портрет '+l.name+'" loading="lazy">';
+ const click=clickable?' onclick="selectDirector('+i+')"':'';
+ return '<div class="leader"'+click+'>'+img+'<div class="leaderIdentity"><div class="name">'+l.name+'</div><div class="role">'+l.role+'</div><div class="quote">'+l.line+'</div><div class="stance">'+l.stance+'</div><button type="button" class="leaderProfileToggle" onclick="toggleLeaderProfile('+i+',event)">Характеристика ▾</button><div class="leaderProfile" id="leaderProfile'+i+'" hidden>'+l.character+'</div></div></div>';
+}
+function toggleLeaderProfile(index,event){
+ if(event){event.stopPropagation();}
+ const panel=document.getElementById("leaderProfile"+index);if(!panel)return;
+ const opened=!panel.hidden;panel.hidden=opened;
+ const btn=panel.previousElementSibling;
+ if(btn)btn.textContent=opened?"Характеристика ▾":"Скрыть характеристику ▴";
+}
+function selectCandidate(index,j){
+ const sel=document.getElementById("candidateSelect"+index);if(sel)sel.value=String(j);
+ const row=document.getElementById("candidateStrip"+index);if(row)row.querySelectorAll(".candidateFace").forEach((el,k)=>el.classList.toggle("chosen",k===j));
+}
 function renderCandidates(){
  const host=document.getElementById("reserveGrid");if(!host)return;
- host.innerHTML=leaders.map((l,i)=>'<div class="reserveRow"><div class="reserveRole"><strong>'+l.role+'</strong><small>Действующий руководитель: '+l.name+'</small></div><select id="candidateSelect'+i+'" aria-label="Кандидат на должность '+l.role+'">'+candidatePool[i].map((n,j)=>'<option value="'+j+'">'+n+'</option>').join("")+'</select><button class="secondary" onclick="replaceDirector('+i+')">Назначить</button></div>').join("");
+ host.innerHTML=leaders.map((l,i)=>'<div class="reserveRow"><div class="reserveRole"><strong>'+l.role+'</strong><small>Действующий руководитель: '+l.name+'</small><img class="reserveCurrentPortrait" src="https://randomuser.me/api/portraits/'+(l.gender==="female"?"women":"men")+'/'+(l.portrait||"men/32").split("/").pop()+'.jpg" alt="Портрет '+l.name+'" loading="lazy"></div><div class="candidateChooser"><div class="candidateStrip" id="candidateStrip'+i+'">'+candidatePool[i].map((n,j)=>'<button type="button" class="candidateFace '+(j===0?"chosen":"")+'" title="'+n+'" aria-label="Выбрать '+n+'" onclick="selectCandidate('+i+','+j+')"><img src="'+candidatePortrait(i,j)+'" alt="'+n+'" loading="lazy"><span>'+n+'</span></button>').join("")+'</div><select id="candidateSelect'+i+'" aria-label="Кандидат на должность '+l.role+'" onchange="selectCandidate('+i+',Number(this.value))">'+candidatePool[i].map((n,j)=>'<option value="'+j+'">'+n+'</option>').join("")+'</select></div><button class="secondary" onclick="replaceDirector('+i+')">Назначить</button></div>').join("");
 }
 function replaceDirector(index){
  const select=document.getElementById("candidateSelect"+index);if(!select)return;
- const candidate=candidatePool[index][Number(select.value)];
+ const j=Number(select.value),candidate=candidatePool[index][j],gender=candidateGender(index,j);
  const previous=leaders[index].name;
- leaders[index].name=candidate;
- leaders[index].line="Назначен(а) на должность. "+leaders[index].line;
+ leaders[index].name=candidate;leaders[index].gender=gender;
+ leaders[index].portrait=(gender==="female"?"women/":"men/")+(((index*13+j*17+7)%99)+1);
+ leaders[index].line=(gender==="female"?"Назначена на должность. ":"Назначен на должность. ")+leaders[index].line;
  renderCandidates();
  const board=document.getElementById("boardLeaders");
- board.innerHTML=leaders.map((l,i)=>'<div class="leader" onclick="selectDirector('+i+')"><div class="name">'+l.name+'</div><div class="role">'+l.role+'</div><div class="quote">'+l.line+'</div><div class="stance">'+l.stance+'</div></div>').join("");
+ board.innerHTML=leaders.map((l,i)=>leaderCardHTML(l,i,true)).join("");
  document.getElementById("boardChat").innerHTML="";
  selectDirector(index);
- const box=document.getElementById("boardChat"),d=document.createElement("div");d.className="msg";d.innerHTML='<span class="by"></span><span class="body"></span>';d.querySelector(".by").textContent="Кадровое решение";d.querySelector(".body").textContent=previous+" освобождает должность; "+candidate+" назначен(а) на роль «"+leaders[index].role+"». Учитывайте адаптацию нового руководителя в последующих обсуждениях.";box.appendChild(d);
+ const box=document.getElementById("boardChat"),d=document.createElement("div");d.className="msg";d.innerHTML='<span class="by"></span><span class="body"></span>';d.querySelector(".by").textContent="Кадровое решение";d.querySelector(".body").textContent=previous+" освобождает должность; "+candidate+(gender==="female"?" назначена":" назначен")+" на роль «"+leaders[index].role+"». Учитывайте адаптацию нового руководителя в последующих обсуждениях.";box.appendChild(d);
 }
 let game={turn:0,money:6,shipped:0,trust:55,impl:0,late:0,selected:null,done:false,journal:[],orderShip:[0,0,0],chosen:[],opsUsed:false,opsNote:""};
 const orders=[{id:"СП-41",client:"Лифтстрой",qty:5,due:2},{id:"СП-42",client:"Невский квартал",qty:10,due:5},{id:"СП-43",client:"Полярный порт",qty:11,due:8}];
@@ -720,9 +746,9 @@ document.getElementById("opsFeedback").textContent=game.opsUsed?(game.opsNote||"
 document.getElementById("money").textContent=fmt(game.money)+" млн ₽";document.getElementById("moneyBig").textContent=fmt(game.money)+" млн ₽";document.getElementById("shipped").textContent=game.shipped+" / 26";document.getElementById("trust").textContent=game.trust+"%";document.getElementById("impl").textContent=game.impl+"%";document.getElementById("late").textContent=game.late;
 document.getElementById("goalShip").textContent=game.shipped+"/26";document.getElementById("goalImpl").textContent=game.impl+"%";document.getElementById("goalMoney").textContent=fmt(game.money)+" млн";
 document.getElementById("shipSub").textContent=game.late?`${game.late} заказа с просрочкой`:"Сроки заказов под контролем";
-document.getElementById("miniLeaders").innerHTML=leaders.map((l,i)=>`<div class="leader"><div class="name">${l.name}</div><div class="role">${l.role}</div><div class="quote">${l.line}</div><div class="stance">${l.stance}</div></div>`).join("");
-document.getElementById("decisionLeaders").innerHTML=leaders.map(l=>`<div class="leader"><div class="name">${l.name}</div><div class="role">${l.role}</div><div class="quote">${l.line}</div><div class="stance">${l.stance}</div></div>`).join("");
-document.getElementById("boardLeaders").innerHTML=leaders.map((l,i)=>`<div class="leader" onclick="selectDirector(${i})"><div class="name">${l.name}</div><div class="role">${l.role}</div><div class="quote">${l.line}</div><div class="stance">${l.stance}</div></div>`).join("");
+document.getElementById("miniLeaders").innerHTML=leaders.map((l,i)=>leaderCardHTML(l,i,false)).join("");
+document.getElementById("decisionLeaders").innerHTML=leaders.map((l,i)=>leaderCardHTML(l,i,false)).join("");
+document.getElementById("boardLeaders").innerHTML=leaders.map((l,i)=>leaderCardHTML(l,i,true)).join("");
 renderCandidates();
 if(!document.querySelector("#boardLeaders .selected"))selectDirector(selectedDirector);
 document.getElementById("chatLeaders").innerHTML=leaders.map(l=>`<div class="orderRow"><div><strong>${l.name}</strong><small>${l.role}</small></div><span>●</span></div>`).join("");
@@ -953,7 +979,7 @@ function showWelcomeScreen(){
 
 function startTabTour(view) { return; }
 
-addMsg("Система","Добро пожаловать на завод. Вы директор. Начните с решения первого хода и используйте совет директоров, чтобы сопоставить позиции.",false);
+addMsg("Система","Добро пожаловать на завод. Вы — генеральный директор предприятия. Начните с решения первого хода и используйте совет директоров, чтобы сопоставить позиции.",false);
 render();
 setTimeout(()=>showWelcomeScreen(),250);
 </script>
