@@ -708,5 +708,302 @@ function candidatePortrait(index,j){
  const photoIndex=((index*13+j*17+7)%99)+1;
  return "https://randomuser.me/api/portraits/"+gender+"/"+photoIndex+".jpg";
 }
-function leaderPortraitUrl(l){const g=l.gender==="female"?"women":"men";const n=(l.portrait||"men/32").split("/").pop().replace(/\.jpg$/i,"");return "https://randomuser.me/api/portraits/"+g+"/"+n+".jpg";}
-function portraitFallback(img,name,gender){if(!img.dataset.fallback){img.dataset.fallback="1";const n=(img.src.match(/\/(\d+)\.jpg/)||[])[1]||32;img.src="https://i.pravatar.cc/420?img="+n;return;}if(img.dataset.fallback==="1"){img.dataset.fallback="2";const initials=(name||"Руководитель").split(/\s+/).slice(0,2).map(x=>x[0]||"").join("");const bg=gender==="female"?"#9c7f9b":"#557d95";const svg='<svg xmlns="http://www.w3.org/2000/svg" width="420" height="520" viewBox="0 0 420 520"><rect width="420" height="520" rx="24" fill="'+bg+'"/><circle cx="210" cy="180" r="92" fill="#d5b39a"/><path d="M118 180 Q95 40 210 58 Q325 40 302 180 L286 125 Q210 82 134 125Z" fill="#4a3c35"/><path d="M65 520 Q70 330 210 310 Q350 330 355 520Z" fill="#203c50"/><text x="210" y="465" text-anchor="middle" font-family="Arial" font-size="54" font-weight="bold" fill="#eef6fc">'+initials+'</text></svg>';img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);}}
+function leaderPortraitUrl(l){const g=l.gender==="female"?"women":"men";const n=(l.portrait||"men/32").split("/").pop().replace(/\\.jpg$/i,"");return "https://randomuser.me/api/portraits/"+g+"/"+n+".jpg";}\nfunction portraitFallback(img,name,gender){if(!img.dataset.fallback){img.dataset.fallback="1";const n=(img.src.match(/\\/(\\d+)\\.jpg/)||[])[1]||32;img.src="https://i.pravatar.cc/420?img="+n;return;}if(img.dataset.fallback==="1"){img.dataset.fallback="2";const initials=(name||"Руководитель").split(/\\s+/).slice(0,2).map(x=>x[0]||"").join("");const bg=gender==="female"?"#9c7f9b":"#557d95";const svg='<svg xmlns="http://www.w3.org/2000/svg" width="420" height="520" viewBox="0 0 420 520"><rect width="420" height="520" rx="24" fill="'+bg+'"/><circle cx="210" cy="180" r="92" fill="#d5b39a"/><path d="M118 180 Q95 40 210 58 Q325 40 302 180 L286 125 Q210 82 134 125Z" fill="#4a3c35"/><path d="M65 520 Q70 330 210 310 Q350 330 355 520Z" fill="#203c50"/><text x="210" y="465" text-anchor="middle" font-family="Arial" font-size="54" font-weight="bold" fill="#eef6fc">'+initials+'</text></svg>';img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);}}
+function leaderCardHTML(l,i,clickable){const img='<img class="leaderPortrait" src="'+leaderPortraitUrl(l)+'" alt="Портрет '+l.name+'" loading="lazy" onerror="portraitFallback(this,\\\''+l.name+'\\\',\\\''+l.gender+'\\\')">';const click=clickable?' onclick="selectDirector('+i+')"':'';return '<div class="leader"'+click+'>'+img+'<div class="leaderIdentity"><div class="name">'+l.name+'</div><div class="role">'+l.role+'</div><div class="quote">'+l.line+'</div><div class="stance">'+l.stance+'</div><button type="button" class="leaderProfileToggle" onclick="toggleLeaderProfile('+i+',event)">Характеристика</button></div></div>';}
+function toggleLeaderProfile(index,event){if(event)event.stopPropagation();const l=leaders[index];if(!l)return;let modal=document.getElementById("leaderProfileModal");if(!modal){modal=document.createElement("div");modal.id="leaderProfileModal";modal.className="leaderProfileModal";modal.hidden=true;modal.innerHTML='<div class="leaderProfileDialog" role="dialog" aria-modal="true" aria-labelledby="leaderProfileName"><button class="leaderProfileClose" type="button" onclick="closeLeaderProfile()">Закрыть ✕</button><div class="leaderProfileTop"><img class="leaderProfilePhoto" id="leaderProfilePhoto" alt=""><div><div class="leaderProfileName" id="leaderProfileName"></div><div class="leaderProfileRole" id="leaderProfileRole"></div></div></div><div class="leaderProfileText" id="leaderProfileText"></div></div>';modal.addEventListener("click",e=>{if(e.target===modal)closeLeaderProfile();});document.body.appendChild(modal);}document.getElementById("leaderProfilePhoto").src=leaderPortraitUrl(l);document.getElementById("leaderProfilePhoto").dataset.fallback="";document.getElementById("leaderProfilePhoto").onerror=function(){portraitFallback(this,l.name,l.gender);};document.getElementById("leaderProfilePhoto").alt="Портрет "+l.name;document.getElementById("leaderProfileName").textContent=l.name;document.getElementById("leaderProfileRole").textContent=l.role;const work=l.character||l.line;const personal=l.personal||"Вне работы предпочитает спокойный отдых, общение с близкими и личное пространство. В общении сохраняет доброжелательность, не сразу раскрывается новым знакомым и ценит искренность и уважение границ.";document.getElementById("leaderProfileText").innerHTML="";const workBox=document.createElement("section");workBox.className="leaderProfileSection";const wh=document.createElement("h3");wh.textContent="Рабочий характер";const wp=document.createElement("p");wp.textContent=work;workBox.append(wh,wp);const personalBox=document.createElement("section");personalBox.className="leaderProfileSection";const ph=document.createElement("h3");ph.textContent="Личное";const pp=document.createElement("p");pp.textContent=personal;personalBox.append(ph,pp);document.getElementById("leaderProfileText").append(workBox,personalBox);modal.hidden=false;}
+function closeLeaderProfile(){const modal=document.getElementById("leaderProfileModal");if(modal)modal.hidden=true;}
+function selectCandidate(index,j){
+ const sel=document.getElementById("candidateSelect"+index);if(sel)sel.value=String(j);
+ const row=document.getElementById("candidateStrip"+index);if(row)row.querySelectorAll(".candidateFace").forEach((el,k)=>el.classList.toggle("chosen",k===j));
+}
+function selectCandidate(index,j){const row=document.getElementById("candidateStrip"+index);if(row)row.querySelectorAll(".candidateFace").forEach((el,k)=>el.classList.toggle("chosen",k===j));const target=document.getElementById("candidateSelected"+index);if(target)target.textContent=candidatePool[index][j];const confirm=document.getElementById("candidateConfirm"+index);if(confirm)confirm.disabled=j===0;}
+function toggleCandidates(index){const panel=document.getElementById("candidateStrip"+index);if(!panel)return;const opened=panel.hidden;panel.hidden=!opened;const btn=document.getElementById("candidateToggle"+index);if(btn)btn.textContent=opened?"Свернуть выбор":"Сменить руководителя";}
+function renderCandidates(){const host=document.getElementById("reserveGrid");if(!host)return;host.innerHTML=leaders.map((l,i)=>'<div class="reserveRow"><div class="reserveRole"><img src="'+leaderPortraitUrl(l)+'" alt="Портрет '+l.name+'" loading="lazy" onerror="portraitFallback(this,\\\''+l.name+'\\\',\\\''+l.gender+'\\\')"><div class="roleCopy"><strong>'+l.role+'</strong><small>Сейчас: '+l.name+'</small></div></div><div class="reserveActions"><button type="button" class="secondary" id="candidateToggle'+i+'" onclick="toggleCandidates('+i+')">Сменить руководителя</button></div><div class="reserveCandidates" id="candidateStrip'+i+'" hidden>'+candidatePool[i].map((n,j)=>'<button type="button" class="candidateFace '+(j===0?"chosen":"")+'" title="'+n+'" onclick="selectCandidate('+i+','+j+')"><img src="'+candidatePortrait(i,j)+'" alt="Портрет '+n+'" loading="lazy" onerror="portraitFallback(this,\\\''+n+'\\\',\\\''+candidateGender(i,j)+'\\\')"><span>'+n+'</span></button>').join("")+'<div class="reserveConfirm"><span style="margin-right:auto;align-self:center;color:#9db6c8;font-size:11px">Выбран: <strong id="candidateSelected'+i+'">'+candidatePool[i][0]+'</strong></span><button type="button" class="primary" id="candidateConfirm'+i+'" disabled onclick="replaceDirector('+i+')">Подтвердить назначение</button></div></div></div>').join("");}
+function replaceDirector(index){const panel=document.getElementById("candidateStrip"+index);if(!panel)return;const chosen=panel.querySelector(".candidateFace.chosen");if(!chosen)return;const j=Array.from(panel.querySelectorAll(".candidateFace")).indexOf(chosen);if(j<0)return;const candidate=candidatePool[index][j],gender=candidateGender(index,j),previous=leaders[index].name;const candidatePhoto=candidatePortrait(index,j);leaders[index].name=candidate;leaders[index].gender=gender;leaders[index].portrait=candidatePhoto.split("/").pop().replace(/\\.jpg$/i,"");leaders[index].line=(gender==="female"?"Назначена на должность. ":"Назначен на должность. ")+leaders[index].line.replace(/^(Назначена|Назначен) на должность\. /,"");leaders[index].character=(leaders[index].character||leaders[index].line)+" После назначения проходит адаптацию в должности; оценка работы будет зависеть от решений и результатов.";leaders[index].personal=gender==="female"?"Вне работы любит проводить время с семьёй и друзьями, интересуется культурой и путешествиями. В общении спокойна, ценит искренность и уважение личных границ.":"Вне работы любит проводить время с семьёй и друзьями, интересуется спортом и путешествиями. В общении спокойный, ценит искренность и уважение личных границ.";candidatePool[index].splice(j,1);const genderRow=candidateGenderRows[index];genderRow.splice(j,1);if(window.scenarioCandidatePortraits&&window.scenarioCandidatePortraits[index])window.scenarioCandidatePortraits[index].splice(j,1);renderCandidates();const board=document.getElementById("boardLeaders");board.innerHTML=leaders.map((l,i)=>leaderCardHTML(l,i,true)).join("");document.getElementById("boardChat").innerHTML="";selectDirector(index);const box=document.getElementById("boardChat"),d=document.createElement("div");d.className="msg";d.innerHTML='<span class="by"></span><span class="body"></span>';d.querySelector(".by").textContent="Кадровое решение";d.querySelector(".body").textContent=previous+" освобождает должность; "+candidate+(gender==="female"?" назначена":" назначен")+" на роль «"+leaders[index].role+"». Учитывайте адаптацию нового руководителя в последующих обсуждениях.";box.appendChild(d);}
+let game={turn:0,money:6,shipped:0,trust:55,impl:0,late:0,selected:null,done:false,journal:[],orderShip:[0,0,0],chosen:[],opsUsed:false,opsNote:""};
+const orders=[{id:"СП-41",client:"Лифтстрой",qty:5,due:2},{id:"СП-42",client:"Невский квартал",qty:10,due:5},{id:"СП-43",client:"Полярный порт",qty:11,due:8}];
+const fmt=x=>x.toFixed(1).replace(".",",");
+function stage(){return stages[Math.min(game.turn,stages.length-1)]}
+function render(){
+let st=stage();document.getElementById("turnPill").textContent=game.done?"КАМПАНИЯ ЗАВЕРШЕНА":`ХОД ${game.turn+1} / 8 · ${st.code} — ${st.name.toUpperCase()}`;
+document.getElementById("stage").textContent=st.code;document.getElementById("eventTag").textContent=st.tag;document.getElementById("eventTitle").textContent=st.title;document.getElementById("eventText").textContent=st.text;
+let beat=sceneBeats[game.turn]||sceneBeats[7];
+document.getElementById("gameplayScene").classList.remove("scene-arrive");
+void document.getElementById("gameplayScene").offsetWidth;
+document.getElementById("gameplayScene").classList.add("scene-arrive");
+document.getElementById("sceneHeadline").textContent=beat.head;
+document.getElementById("sceneCopy").textContent=beat.copy;
+document.getElementById("sceneChips").innerHTML=beat.chips.map(x=>`<span class="scene-chip">${x}</span>`).join("");
+
+const opsBtns=["opsOvertime","opsQuality","opsTeam"];opsBtns.forEach(id=>{const b=document.getElementById(id);if(b)b.disabled=game.opsUsed||game.done;});
+document.getElementById("opsTurn").textContent=game.done?"ФИНАЛ":`ХОД ${game.turn+1}`;
+document.getElementById("opsFeedback").textContent=game.opsUsed?(game.opsNote||"Тактическая мера уже применена в этом раунде."): "Выберите тактический ход — его эффект останется в показателях раунда.";
+document.getElementById("money").textContent=fmt(game.money)+" млн ₽";document.getElementById("moneyBig").textContent=fmt(game.money)+" млн ₽";document.getElementById("shipped").textContent=game.shipped+" / 26";document.getElementById("trust").textContent=game.trust+"%";document.getElementById("impl").textContent=game.impl+"%";document.getElementById("late").textContent=game.late;
+document.getElementById("goalShip").textContent=game.shipped+"/26";document.getElementById("goalImpl").textContent=game.impl+"%";document.getElementById("goalMoney").textContent=fmt(game.money)+" млн";
+document.getElementById("shipSub").textContent=game.late?`${game.late} заказа с просрочкой`:"Сроки заказов под контролем";
+document.getElementById("miniLeaders").innerHTML=leaders.map((l,i)=>leaderCardHTML(l,i,false)).join("");
+
+document.getElementById("boardLeaders").innerHTML=leaders.map((l,i)=>leaderCardHTML(l,i,true)).join("");
+renderCandidates();
+if(!document.querySelector("#boardLeaders .selected"))selectDirector(selectedDirector);
+document.getElementById("chatLeaders").innerHTML=leaders.map(l=>`<div class="orderRow"><div><strong>${l.name}</strong><small>${l.role}</small></div><span>●</span></div>`).join("");
+document.getElementById("decisionTitle").textContent=st.title;document.getElementById("decisionDesc").textContent=st.text;document.getElementById("decisionTag").textContent=st.tag;document.getElementById("decisionHeading").textContent=`Решение ${st.code} · ${st.name}`;
+document.getElementById("options").innerHTML=st.opts.map((o,i)=>`<button class="decision ${game.selected===i?"selected":""}" onclick="selectOption(${i})"><span class="letter">${"АБВ"[i]}</span><span><strong>${o[0]}</strong><small>${o[1]}<br>${o[2]}</small></span></button>`).join("");
+document.getElementById("confirm").disabled=game.selected===null||game.done;
+if(game.selected===null)document.getElementById("turnImpact").style.display="none";
+document.getElementById("ordersList").innerHTML=orders.map((o,i)=>`<div class="orderRow"><div><strong>${o.id} · ${o.client}</strong><small>${o.qty} приводов · срок до конца хода ${o.due}</small><div class="progress"><span style="width:${Math.min(100,game.orderShip[i]/o.qty*100)}%"></span></div></div><strong>${game.orderShip[i]}/${o.qty}</strong></div>`).join("");
+document.getElementById("journal").innerHTML=game.journal.length?game.journal.map((j,i)=>`<div class="journalItem"><strong>Ход ${i+1} · ${j.stage}</strong><small>${j.choice}</small>${j.effect}</div>`).join(""):"<p style='color:var(--muted)'>Здесь появятся принятые решения и их последствия.</p>";
+document.getElementById("financeText").textContent=`За кампанию изменено: ${fmt(6-game.money)} млн ₽ от стартового резерва. Минимальный целевой остаток — 2 млн ₽.`;
+}
+function showStoryToast(title,copy){
+ const old=document.querySelector(".story-toast");if(old)old.remove();
+ const el=document.createElement("div");el.className="story-toast";
+ const lab=document.createElement("div");lab.className="toast-label";lab.textContent=title;
+ const body=document.createElement("div");body.className="toast-text";body.textContent=copy;
+ el.append(lab,body);document.body.appendChild(el);
+ const close=document.createElement("button");close.type="button";close.textContent="×";close.setAttribute("aria-label","Закрыть событие");
+ close.style.cssText="position:absolute;right:9px;top:7px;background:transparent;border:0;color:#c5ddeb;font-size:22px;line-height:1;padding:2px 6px;cursor:pointer";
+ close.onclick=()=>el.remove();el.appendChild(close);
+ setTimeout(()=>{if(el.isConnected)el.remove()},7600);
+}
+function pulseTurnEffects(){
+ document.querySelectorAll(".kpi").forEach((el,i)=>{el.classList.remove("turn-pulse");void el.offsetWidth;el.classList.add("turn-pulse");el.style.animationDelay=(i*70)+"ms";});
+ const factory=document.querySelector("#factory");if(factory){factory.classList.remove("turn-pulse");void factory.offsetWidth;factory.classList.add("turn-pulse");}
+ const impact=document.querySelector("#turnImpact");if(impact){impact.classList.remove("turn-impact");void impact.offsetWidth;impact.classList.add("turn-impact");}
+}
+function applyOps(action){
+ if(game.done||game.opsUsed)return;
+ const actions={
+  overtime:{cost:.15,ship:1,trust:-2,impl:0,title:"Усиление смены",text:"На линии вывели дополнительную бригаду. Отгрузка ускорилась, но усталость команды заметно выросла."},
+  quality:{cost:.1,ship:0,trust:2,impl:0,title:"Приоритет качества",text:"ОТК получил право остановить спорную партию. Темп не вырос, зато команда видит, что качество не принесено в жертву срокам."},
+  team:{cost:.2,ship:0,trust:1,impl:3,title:"Межцеховая группа",text:"Представители участков собрались у оперативной доски и согласовали совместный план. Внедрение продвинулось, часть резерва потрачена."}
+ };
+ const a=actions[action];if(!a||game.money<a.cost){document.getElementById("opsFeedback").textContent="Недостаточно бюджета для этой меры.";return;}
+ game.money=Math.max(0,game.money-a.cost);game.shipped=Math.min(26,game.shipped+a.ship);game.trust=Math.max(0,Math.min(100,game.trust+a.trust));game.impl=Math.min(100,game.impl+a.impl);game.opsUsed=true;game.opsNote=a.title+": "+a.text;
+ game.journal.push({stage:stage().code,choice:"Тактическая мера · "+a.title,effect:a.text+" Изменение: бюджет −"+fmt(a.cost)+" млн ₽; отгрузка +"+a.ship+"; доверие "+(a.trust>=0?"+":"")+a.trust+" п.п.; внедрение +"+a.impl+" п.п."});
+ document.getElementById("opsFeedback").textContent="Мера применена: "+a.text+" Теперь выбирайте основное решение хода.";
+ render();pulseTurnEffects();
+}
+function selectOption(i){game.selected=i;document.getElementById("forecast").style.display="none";render()}
+function showForecast(){if(game.selected===null){alert("Сначала выберите вариант решения.");return}let o=stage().opts[game.selected];let txt=`Прогноз по варианту «${o[0]}»: ${o[2]} Это предварительная оценка; точный расчёт кампании будет уточняться.`;let el=document.getElementById("forecast");el.textContent=txt;el.style.display="block"}
+function confirmDecision(){if(game.selected===null||game.done)return;let st=stage(),o=st.opts[game.selected],i=game.selected;let effect="";let costs=[0.1,0.2,0.3,0.5,0.2, i===0?1.8:i===1?0.9:0.2,0.3,0.2];
+game.money=Math.max(0,game.money-costs[game.turn]);
+let trustDelta=[i===0?4:i===1?1:2,i===2?3:1,i===2?3:2,i===1?3:-2,i===0?3:i===1?4:-3,i===1?1:-2,i===2?3:1,i===0?2:i===2?3:-1][game.turn];
+game.trust=Math.max(0,Math.min(100,game.trust+trustDelta));
+let implDelta=[0, i===2?3:1, i===2?5:3, i===0?8:i===2?6:4, i===0?4:i===1?5:1, i===0?10:i===1?6:2, i===0?8:i===1?5:3, i===0?14:i===2?12:6][game.turn];
+game.impl=Math.min(100,game.impl+implDelta);
+let shipAdd=[0,2,3,4,3,3,4,7][game.turn];game.shipped=Math.min(26,game.shipped+shipAdd);
+if(game.turn===1&&i===2)game.impl+=6;
+if(game.turn===5&&i===0)effect="Подрядчик закрыл дефицит специалистов. Пилот проведён полностью, но финансовый резерв снизился.";
+else if(game.turn===5&&i===1)effect="Часть работ перенесена. На следующем ходу возник риск долга по сборке.";
+else if(game.turn===5)effect="Пилот сокращён. Экономия достигнута, но проверка нового плана неполная.";
+else effect=`Изменение показателей: бюджет −${fmt(costs[game.turn])} млн ₽; доверие ${trustDelta>=0?"+":""}${trustDelta} п.п.; внедрение +${implDelta} п.п.; отгрузка +${shipAdd}.`;
+if(game.turn===1&&i===2)effect+=" Реестр паспортов и маркировки даст дополнительный эффект позднее.";
+game.journal.push({stage:st.code,choice:o[0],effect});game.chosen.push(i);
+let impact=(impactBeats[game.turn]||impactBeats[7])[i];
+const turnLabel=game.turn+1;
+const departmentByTurn=["Административный корпус","Склад комплектующих","Комплектация и сборка","Административный корпус","Сборка","Сборка","Контроль качества","Отгрузка"];
+const leadByTurn=["Директор по производству","Начальник снабжения","Начальник производства","Операционный директор","Руководитель персонала","Технический директор","Начальник ОТК","Директор по логистике"];
+const sceneLines=[
+ ["В диспетчерской затих спор: команда ждёт, какой сигнал вы дадите цехам.","Финансовый директор отмечает осторожность решения — резерв не безграничен.","Коммерческий блок уже сверяет обещания клиентам с реальным темпом производства."],
+ ["Складские ворота открывают для пересчёта: обнаруженные расхождения теперь видны в плане.","Кладовщики выносят на экран дефицитные позиции — скрытый риск превращается в конкретный список.","Специалист по документации запускает сверку паспортов; эффект проявится в последующих ходах."],
+ ["Мастера у линии перестраивают очередь. Первый участок ускоряется, но соседний может почувствовать нагрузку.","Диспетчерская связывает участки единым графиком: меньше сюрпризов, выше дисциплина.","Производство и продажи подписывают общий план. Теперь спорить будут по фактам и срокам."],
+ ["Руководители собираются у оперативной доски. Централизация ускоряет решение, но требует ресурсов.","Пилотная бригада получает новый порядок работы: риск ограничен, результат предстоит проверить.","Документы и справочники приводят к единому стандарту; без дисциплины система быстро расползётся."],
+ ["В смене начинается инструктаж. Люди задают вопросы — освоение требует времени, зато снижает сопротивление.","Мастера убирают лишние операции из процесса; линия получает шанс работать ровнее.","Новый порядок принят не всеми: руководителю предстоит удержать баланс между темпом и качеством."],
+ ["Подрядчик выходит на площадку, и узкое место получает дополнительную мощность — цена решения заметна в бюджете.","План работ пересобран: часть нагрузки снята, но риск переноса остаётся на следующем этапе.","Команда фиксирует сокращённый пилот: экономия есть, но полноценная проверка не состоялась."],
+ ["Контролёры открывают сменную сводку. Очередь либо разгружается, либо становится новым ограничением потока.","Производство и ОТК согласуют приоритеты: меньше конфликтов между скоростью и качеством.","Партия проходит выборочную проверку; быстрый эффект сопровождается риском пропустить дефект."],
+ ["Логисты формируют отгрузочную волну. Клиентские сроки становятся главным ориентиром финального раунда.","Склад готовой продукции готовит очередность отправок: ресурс распределён, но не все обязательства закрыты.","Директор фиксирует компромисс: план выполнен частично, а последствия останутся в итоговом отчёте."]
+];
+const scene=(sceneLines[game.turn]||sceneLines[7])[i];
+const before={money:game.money+costs[game.turn],trust:game.trust-trustDelta,impl:game.impl-implDelta,shipped:game.shipped-shipAdd};
+const outcome=`\n\nРешение: ${o[0]}\nОтветственный: ${leadByTurn[game.turn]||"Руководитель направления"}\nЗона воздействия: ${departmentByTurn[game.turn]||"Производство"}\n\nИтог раунда: бюджет −${fmt(costs[game.turn])} млн ₽ · доверие ${trustDelta>=0?"+":""}${trustDelta} п.п. · внедрение +${implDelta} п.п. · отгрузка +${shipAdd}.`;
+document.getElementById("impactTitle").textContent=`РАУНД ${turnLabel} · ОТКЛИК ПРЕДПРИЯТИЯ`;
+document.getElementById("impactCopy").textContent=scene+"\n\n"+impact+outcome;
+document.getElementById("turnImpact").style.display="flex";
+showStoryToast(`РАУНД ${turnLabel} · ${st.name}`,scene+"\n\n"+impact+outcome);
+game.orderShip=distributeShip(game.shipped);
+game.turn++;game.selected=null;game.opsUsed=false;game.opsNote="";
+if(game.turn>=8){game.done=true;effectFinal()}
+render();pulseTurnEffects();document.getElementById("forecast").style.display="none";switchView(game.done?"journal":"decision");
+}
+function distributeShip(total){let arr=[0,0,0],left=total;for(let i=0;i<orders.length;i++){let take=Math.min(orders[i].qty,left);arr[i]=take;left-=take}return arr}
+function effectFinal(){let okShip=game.shipped>=26&&game.late===0,okImpl=game.impl>=70,okMoney=game.money>=2;game.journal.push({stage:"ФИНАЛ",choice:okShip&&okImpl&&okMoney?"Цели кампании достигнуты":"Кампания завершена — цели выполнены не полностью",effect:`Отгрузка: ${game.shipped}/26. Внедрение: ${game.impl}%. Остаток: ${fmt(game.money)} млн ₽. Успех требует выполнить все три цели одновременно.`});document.getElementById("pageTitle").textContent="Итоги кампании"}
+let globalWelcomeTourActive=false;
+function switchView(view){document.querySelectorAll(".panelSection").forEach(el=>el.classList.remove("active"));let target=document.getElementById("view-"+view);if(target)target.classList.add("active");document.querySelectorAll(".nav").forEach(el=>el.classList.toggle("active",el.dataset.view===view));let names={overview:"Обзор завода",decision:"Текущее решение",board:"Совет директоров",orders:"Заказы и ресурсы",finance:"Финансы",journal:"Журнал решений"};document.getElementById("pageTitle").textContent=names[view]||"Северный привод";render();}
+document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>switchView(b.dataset.view)));
+let zoneHideTimer=null;
+const zonePanel=document.getElementById("zonePanel");
+function placeZonePanel(btn){
+ const factory=document.getElementById("factory"),fr=factory.getBoundingClientRect(),br=btn.getBoundingClientRect();
+ zonePanel.style.left="0px";zonePanel.style.top="0px";zonePanel.style.bottom="auto";
+ zonePanel.classList.add("show");
+ const pw=zonePanel.offsetWidth,ph=zonePanel.offsetHeight;
+ let left=(br.left-fr.left)+(br.width-pw)/2;
+ left=Math.max(8,Math.min(left,fr.width-pw-8));
+ let top=(br.top-fr.top)-ph-10;
+ if(top<8)top=(br.bottom-fr.top)+10;
+ top=Math.max(8,Math.min(top,fr.height-ph-8));
+ zonePanel.style.left=left+"px";zonePanel.style.top=top+"px";
+}
+function scheduleZoneHide(){zoneHideTimer=setTimeout(()=>zonePanel.classList.remove("show"),140)}
+function cancelZoneHide(){if(zoneHideTimer)clearTimeout(zoneHideTimer)}
+zonePanel.addEventListener("mouseenter",cancelZoneHide);
+zonePanel.addEventListener("mouseleave",scheduleZoneHide);
+const zoneInfoMap={"Комплектация":"Подготовка комплектов деталей. Следите за складским остатком и очередью выдачи.","Сборка":"Основной производственный поток. Перегрузка участка задерживает все следующие операции.","Контроль":"Проверка качества и испытания. Узкое место контроля создаёт очередь готовых к проверке изделий.","Отгрузка":"Закрывает обязательства перед клиентами. Приоритет — ближайшие сроки заказов.","Склад комплектующих":"Резерв деталей для комплектации; риск дефицита влияет на запуск сборки.","Административный корпус":"Координация руководителей, согласование планов и управленческих решений.","Склад готовой продукции":"Буфер готовых изделий перед отправкой заказчикам."};
+document.querySelectorAll(".zone").forEach(b=>{
+ b.addEventListener("click",()=>{cancelZoneHide();document.getElementById("zoneName").textContent=b.dataset.zone;document.getElementById("zoneInfo").textContent=zoneInfoMap[b.dataset.zone]||"Состояние участка и его влияние на общий производственный поток.";placeZonePanel(b)});
+ b.addEventListener("mouseenter",()=>{if(zonePanel.dataset.activeZone===b.dataset.zone){cancelZoneHide();return;}});
+ b.addEventListener("mouseleave",scheduleZoneHide);
+});
+let selectedDirector=0,groupMeeting=false;
+function boardReply(l,m){
+ const q=m.toLowerCase(),f=l.focus;
+ if(/привет|здравств|добрый|как дела/.test(q))return "На связи. "+l.line;
+ if(/деньг|бюджет|резерв|стоим|затрат/.test(q)){
+  if(f==="finance")return "Финансовый резерв сейчас "+fmt(game.money)+" млн ₽. Предлагаю оценить затраты решения, обязательные платежи и запас ликвидности на следующий ход.";
+  if(f==="production")return "Любые дополнительные расходы нужно связать с приростом выпуска: смены, переналадка или снятие конкретного узкого места.";
+  if(f==="hr")return "Дополнительные расходы на персонал стоит оценить вместе с нагрузкой, обучением и риском потери ключевых сотрудников.";
+  if(f==="supply")return "Нужно сравнить цену закупки с риском остановки: критичность позиции, сроки поставки и стоимость альтернативы.";
+  if(f==="technical")return "Сокращать затраты на обслуживание и контроль без оценки риска нельзя: это может привести к отказам и браку.";
+  return "Для автоматизации сравним инвестиции, сроки внедрения, трудозатраты и измеримый эффект.";
+ }
+ if(/срок|клиент|заказ|отгруз|постав/.test(q)){
+  if(f==="supply")return "Сверю критичные позиции, фактические сроки поставщиков, страховой запас и риск срыва отгрузок.";
+  if(f==="production")return "Сверю план выпуска с мощностями участков и очередями. Важно определить реальное ограничение потока.";
+  if(f==="finance")return "Проверю финансовые последствия задержки: штрафы, поступления от клиентов и кассовый разрыв.";
+  if(f==="hr")return "Проверю укомплектованность смен и доступность нужных компетенций под требуемый график.";
+  if(f==="technical")return "Проверю готовность оборудования и контрольных операций, которые могут ограничивать выпуск.";
+  return "Оценю, может ли цифровое планирование или автоматизация сократить задержки, и какой срок подготовки потребуется.";
+ }
+ if(/сотруд|кадр|обуч|нагруз|смен/.test(q)){
+  if(f==="hr")return "Оценю дефицит по должностям и навыкам, нагрузку смен, потребность в обучении и варианты временного закрытия.";
+  if(f==="production")return "Покажу участки, где нехватка людей снижает выпуск, и оценю перераспределение работников.";
+  if(f==="finance")return "Сопоставлю затраты на найм, обучение и сверхурочную работу с риском срыва плана.";
+  if(f==="supply")return "Проверю, хватает ли людей для приемки, комплектации и складских операций.";
+  if(f==="technical")return "Определю критичные технические компетенции и необходимость допуска/обучения для безопасной работы.";
+  return "Посмотрю, какие повторяющиеся операции можно автоматизировать, не создавая новых рисков для команды.";
+ }
+ if(/автомат|цифров|технолог|оборуд|качест|брак/.test(q)){
+  if(f==="digital")return "Предлагаю оценить процесс по трудоемкости, ошибкам, доступности данных и сроку окупаемости автоматизации.";
+  if(f==="technical")return "Разберу техническую причину, состояние оборудования, параметры качества и риски испытаний.";
+  if(f==="production")return "Важно, чтобы изменение технологии не снизило текущий выпуск; сначала проверим узкое место и пилотный участок.";
+  if(f==="finance")return "Запрошу расчет стоимости владения и эффекта, включая внедрение, сопровождение и возможные простои.";
+  if(f==="hr")return "Для нового процесса определю потребность в обучении и влияние на рабочие места и нагрузку.";
+  return "Уточню, как изменение технологии повлияет на требования к комплектующим, квалификацию поставщиков и сроки.";
+ }
+ return l.line+" По этому вопросу подготовлю оценку в своей зоне ответственности и обозначу риски, ресурсы и следующий практический шаг.";
+}
+function addBoardGreeting(i){
+ const box=document.getElementById("boardChat"),l=leaders[i];
+ box.innerHTML="";
+ const d=document.createElement("div");d.className="msg";
+ d.innerHTML='<span class="by"></span><span class="body"></span>';
+ d.querySelector(".by").textContent=l.name;
+ d.querySelector(".body").textContent="Готов обсудить вопросы по направлению «"+l.role+"». "+l.line;
+ box.appendChild(d);
+}
+function selectDirector(index){
+ selectedDirector=index;groupMeeting=false;
+ document.querySelectorAll("#boardLeaders .leader").forEach((el,i)=>el.classList.toggle("selected",i===index));
+ document.getElementById("meetingTitle").textContent="Личное совещание · "+leaders[index].name+" · "+leaders[index].role;
+ document.getElementById("boardChatInput").placeholder="Сообщение для "+leaders[index].name+"...";
+ addBoardGreeting(index);
+}
+function startGroupMeeting(){
+ groupMeeting=true;
+ document.querySelectorAll("#boardLeaders .leader").forEach(el=>el.classList.remove("selected"));
+ document.getElementById("meetingTitle").textContent="Общее совещание · сообщение всем шести руководителям";
+ document.getElementById("boardChatInput").placeholder="Обращение ко всем руководителям...";
+ const box=document.getElementById("boardChat");box.innerHTML="";
+ leaders.forEach((l,i)=>{const d=document.createElement("div");d.className="msg";d.innerHTML='<span class="by"></span><span class="body"></span>';d.querySelector(".by").textContent=l.name;d.querySelector(".body").textContent="Подключился к общему совещанию. "+l.line;box.appendChild(d);});
+}
+function sendBoardMessage(){
+ let input=document.getElementById("boardChatInput"),m=input.value.trim();if(!m)return;
+ let box=document.getElementById("boardChat");
+ const addBoardMsg=(by,txt,me)=>{let d=document.createElement("div");d.className="msg"+(me?" me":"");d.innerHTML='<span class="by"></span><span class="body"></span>';d.querySelector(".by").textContent=by;d.querySelector(".body").textContent=txt;box.appendChild(d);box.scrollTop=box.scrollHeight};
+ addBoardMsg("Вы, директор",m,true);input.value="";
+ const indices=groupMeeting?leaders.map((_,i)=>i):[selectedDirector];
+ indices.forEach((i,order)=>{const l=leaders[i],ans=boardReply(l,m);setTimeout(()=>addBoardMsg(l.name,ans,false),order*180);});
+}
+function addMsg(by,text,me){let box=document.getElementById("chat"),d=document.createElement("div");d.className="msg"+(me?" me":"");d.innerHTML=`<span class="by"></span><span class="body"></span>`;d.querySelector(".by").textContent=by;d.querySelector(".body").textContent=text;box.appendChild(d);box.scrollTop=box.scrollHeight}
+
+function startIntroTour(steps, label){
+ if(typeof introJs!=="function"){console.warn("Intro.js не загрузился: проверьте подключение к интернету/CDN.");return;}
+ const tour=introJs();
+ tour.setOptions({
+  steps:steps,
+  nextLabel:"Далее →",prevLabel:"← Назад",doneLabel:"Понятно",skipLabel:"Пропустить",
+  tooltipClass:"sp-intro-tooltip",highlightClass:"sp-intro-highlight",
+  showProgress:true,showBullets:true,showStepNumbers:false,exitOnOverlayClick:false,
+  scrollToElement:true,scrollPadding:18,overlayOpacity:0.72,
+  disableInteraction:false
+ });
+ tour.onafterchange(function(){
+  setTimeout(()=>{
+   const tip=document.querySelector(".introjs-tooltip");if(!tip)return;
+   tip.style.maxWidth="calc(100vw - 20px)";tip.style.width="min(440px, calc(100vw - 20px))";
+   const r=tip.getBoundingClientRect();
+   if(r.left<10)tip.style.left="10px";
+   if(r.right>innerWidth-10)tip.style.left=Math.max(10,innerWidth-r.width-10)+"px";
+   if(r.top<10)tip.style.top="10px";
+   if(r.bottom>innerHeight-10)tip.style.top=Math.max(10,innerHeight-r.height-10)+"px";
+  },80);
+ });
+ tour.start();
+}
+function startWelcomeTour() { return; }
+function startTurnTour() { return; }
+
+
+const tourVisited=new Set();
+function showWelcomeScreen(){
+ const cover=document.createElement("div");cover.id="welcomeScreen";
+ const style=document.createElement("style");
+ style.textContent=`#scenarioSelect{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 10%,#1d3a50ee,#06101af7 68%);overflow:auto}#scenarioSelect .scenarioPanel{width:min(1040px,100%);background:linear-gradient(145deg,#122432,#0b1722);border:1px solid #35536a;border-radius:20px;padding:clamp(20px,4vw,38px);box-shadow:0 24px 80px #0009}#scenarioSelect .scenarioEyebrow{font-size:11px;letter-spacing:.16em;color:#83c9ef;font-weight:700}#scenarioSelect h1{font-size:clamp(30px,5vw,48px);margin:8px 0 4px;letter-spacing:-.04em}#scenarioSelect .scenarioLead{color:#a9bdcc;max-width:760px;margin:0 0 24px;line-height:1.65}#scenarioSelect .scenarioCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}#scenarioSelect .scenarioCard{display:flex;flex-direction:column;gap:12px;padding:18px;border:1px solid #2b465a;border-radius:14px;background:#0d1b27;min-height:250px}#scenarioSelect .scenarioCard h2{font-size:17px;margin:0}#scenarioSelect .scenarioCard p{color:#a6bac9;font-size:13px;line-height:1.55;margin:0;flex:1}#scenarioSelect .scenarioCard .scenarioTag{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#7ebfe6}#scenarioSelect .scenarioCard button{width:100%;background:#19384e;border-color:#416983;font-weight:700}#scenarioSelect .scenarioNote{margin-top:18px;border-top:1px solid #263d4e;padding-top:14px;color:#8da5b7;font-size:12px;line-height:1.55}#scenarioSelect .scenarioChosen{border-color:#68bce8;box-shadow:0 0 0 1px #68bce8 inset}#scenarioSelect .scenarioCard button:disabled{opacity:.45}@media(max-width:760px){#scenarioSelect .scenarioCards{grid-template-columns:1fr}#scenarioSelect .scenarioCard{min-height:0}}`;
+ cover.innerHTML=`<div id="scenarioSelect"><div class="scenarioPanel"><div class="scenarioEyebrow">УПРАВЛЕНЧЕСКИЙ СИМУЛЯТОР · СЕВЕРНЫЙ ПРИВОД</div><h1>Выберите кризисный сценарий</h1><p class="scenarioLead">Каждый сценарий — отдельная управленческая ситуация. Изучите вводные и выберите проблему, которую предстоит решать генеральному директору.</p><div class="scenarioCards"><article class="scenarioCard" data-scenario="finance"><div class="scenarioTag">Сценарий 01 · Финансы</div><h2>Завод на грани</h2><p>Финансирование сокращено, денежного потока не хватает на текущие обязательства. Нужно сохранить ликвидность и не допустить остановки производства.</p><button type="button">Выбрать сценарий</button></article><article class="scenarioCard" data-scenario="supply"><div class="scenarioTag">Сценарий 02 · Снабжение</div><h2>Поставщик ушёл</h2><p>Ключевой иностранный поставщик прекратил поставки. Необходимо подобрать отечественную альтернативу, подтвердить качество и восстановить стабильное снабжение.</p><button type="button">Выбрать сценарий</button></article><article class="scenarioCard" data-scenario="staff"><div class="scenarioTag">Сценарий 03 · Персонал и технологии</div><h2>Людей не хватает</h2><p>Дефицит производственных работников увеличивает нагрузку и ограничивает выпуск. Предстоит оценить найм, обучение, автоматизацию и реальные ИИ-решения.</p><button type="button">Выбрать сценарий</button></article></div><div class="scenarioNote" id="scenarioNote">Кризисные сценарии подключены к отдельной системе этапов и решений. Выберите один сценарий; он будет запущен как самостоятельная партия. Обучение отключено.</div><div style="display:flex;justify-content:flex-end;margin-top:16px"><button id="scenarioEnter" class="primary" disabled>Войти в текущий прототип →</button></div></div></div>`;
+ document.body.appendChild(style);document.body.appendChild(cover);
+ let selected=null;
+ cover.querySelectorAll(".scenarioCard").forEach(card=>card.querySelector("button").addEventListener("click",()=>{
+  selected=card.dataset.scenario;cover.querySelectorAll(".scenarioCard").forEach(x=>x.classList.toggle("scenarioChosen",x===card));
+  const names={finance:"Финансовый кризис",supply:"Импортозамещение",staff:"Кадровый кризис и внедрение ИИ"};
+  document.getElementById("scenarioNote").textContent="Выбран сценарий: "+names[selected]+". Сценарий запускается как самостоятельная кризисная партия.";document.getElementById("scenarioEnter").textContent="Запустить сценарий: "+names[selected]+" →";
+  document.getElementById("scenarioEnter").disabled=false;
+ }));
+ document.getElementById("scenarioEnter").addEventListener("click",()=>{if(!selected)return;window.activeScenarioKey=selected;cover.remove();style.remove();if(typeof window.startScenarioRuntime==="function"){if(typeof applyScenarioRoster==="function")applyScenarioRoster(selected);window.startScenarioRuntime(selected);window.scenarioRuntimeActive=true;const board=document.getElementById("boardLeaders");if(board)board.innerHTML=leaders.map((l,i)=>leaderCardHTML(l,i,true)).join("");if(typeof renderCandidates==="function")renderCandidates();selectDirector(0);switchView("decision");}else{addMsg("Система","Ошибка запуска кризисного сценария: модуль решений не загружен. Перезагрузите страницу.",true);switchView("decision");}});
+}
+
+function startTabTour(view) { return; }
+
+addMsg("Система","Добро пожаловать на завод. Вы — генеральный директор предприятия. Начните с решения первого хода и используйте совет директоров, чтобы сопоставить позиции.",false);
+render();
+setTimeout(()=>showWelcomeScreen(),250);
+</script>
+<script src="./scenario-runtime.js?v=crisis-runtime-13"></script>
+<script>
+(function(){
+ let activeTip=null, hideTimer=null;
+ function showTip(icon){
+  clearTimeout(hideTimer);
+  if(activeTip)activeTip.remove();
+  const tip=document.createElement('div');tip.className='metricTip';tip.textContent=icon.getAttribute('data-tip')||'';
+  document.body.appendChild(tip);activeTip=tip;
+  const r=icon.getBoundingClientRect(),t=tip.getBoundingClientRect();
+  let left=Math.max(8,Math.min(r.left,window.innerWidth-t.width-8));
+  let top=r.bottom+8;
+  if(top+t.height>window.innerHeight-8)top=Math.max(8,r.top-t.height-8);
+  tip.style.left=left+'px';tip.style.top=top+'px';
+  tip.addEventListener('mouseenter',()=>clearTimeout(hideTimer));
+  tip.addEventListener('mouseleave',scheduleHide);
+ }
+ function scheduleHide(){hideTimer=setTimeout(()=>{if(activeTip){activeTip.remove();activeTip=null}},180)}
+ document.querySelectorAll('.info[data-tip]').forEach(icon=>{
+  icon.addEventListener('mouseenter',()=>showTip(icon));
+  icon.addEventListener('mouseleave',scheduleHide);
+  icon.addEventListener('focus',()=>showTip(icon));
+  icon.addEventListener('blur',scheduleHide);
+ });
+ window.addEventListener('resize',()=>{if(activeTip){activeTip.remove();activeTip=null}});
+})();
+</script>
+
+</body></html>\n<!-- gameplay scenario layer v2: narrative beats, consequence feedback and event toast -->\n
