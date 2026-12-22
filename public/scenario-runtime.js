@@ -147,4 +147,35 @@ document.getElementById("money").textContent=m.cash.toFixed(2).replace(".",",")+
   const crisisTurnPill=document.getElementById("turnPill");if(crisisTurnPill)crisisTurnPill.textContent=game.done?"КРИЗИС ЗАВЕРШЕН":"ХОД "+Math.min(game.turn+1,5)+" / 5 · "+stageNow.code+" — "+stageNow.name.toUpperCase();
   const topTracks=document.getElementById("crisisProfileKpis");if(topTracks)topTracks.remove();
  };
+  // Final safety layer: keep scenario progress gauges and turn pill synchronized even if an earlier render hook fails.
+  const crisisRenderBase=window.render;
+  window.render=function(){
+    try{crisisRenderBase();}catch(err){console.error("Crisis dashboard render recovered:",err);}
+    if(!window.scenarioRuntimeActive||!game.scenario)return;
+    const count=(scenarios[game.scenario.key]&&scenarios[game.scenario.key].stages.length)||5;
+    const stageNow=scenarios[game.scenario.key].stages[Math.min(game.turn,count-1)];
+    const pill=document.getElementById("turnPill");
+    if(pill)pill.textContent=game.done?"КРИЗИС ЗАВЕРШЕН":"ХОД "+Math.min(game.turn+1,count)+" / "+count+" · "+stageNow.code+" — "+stageNow.name.toUpperCase();
+    const vals=game.scenario.special||game.scenario.metrics.special||[25,20,15];
+    const cards=document.querySelectorAll("#view-orders .gridMain .card:first-child .cardBody > div:nth-of-type(2) .kpi");
+    cards.forEach((card,j)=>{if(j>=vals.length)return;const v=Math.max(0,Math.min(100,Math.round(Number(vals[j])||0)));const value=card.querySelector(".value");if(value)value.textContent=v+"/100";const bar=card.querySelector("div[style*='width:']");if(bar)bar.style.width=v+"%";});
+  };
+  const crisisConfirmBase=window.confirmDecision;
+  window.confirmDecision=function(){
+    if(!window.scenarioRuntimeActive||!game.scenario)return crisisConfirmBase();
+    const beforeTurn=game.turn,beforeSelected=game.selected,beforeVals=[...(game.scenario.special||[25,20,35])],key=game.scenario.key;
+    const gainRows={finance:[[12,4,-10],[10,8,-8],[8,6,-12],[10,4,-6],[12,10,-8]],supply:[[10,8,-10],[12,8,-8],[14,10,-12],[12,14,-8],[10,12,-10]],staff:[[12,8,-10],[10,12,-8],[12,14,-10],[12,8,-12],[14,12,-10]]};
+    const baseVals={finance:[45,45,45],supply:[25,20,15],staff:[25,20,35]}[key]||[25,20,35];
+    crisisConfirmBase();
+    if(game.turn>beforeTurn&&game.scenario){
+      const after=[...(game.scenario.special||beforeVals)];
+      if(after.every((v,j)=>v===beforeVals[j])){
+        const row=gainRows[key][Math.min(beforeTurn,4)]||[0,0,0];
+        const delta=row.map(v=>beforeSelected===0?v:beforeSelected===1?Math.round(v*.65):Math.round(-v*.8));
+        game.scenario.special=beforeVals.map((v,j)=>Math.max(0,Math.min(100,v+delta[j])));
+        game.scenario.metrics.special=[...game.scenario.special];
+      }
+      window.render();
+    }
+  };
 })();
