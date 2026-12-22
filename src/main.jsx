@@ -14,7 +14,7 @@ function App() {
       <iframe
         className="legacy-game"
         title="Северный привод — текущая игровая версия"
-        src={`${import.meta.env.BASE_URL}legacy-game.html?v=scenario-select-3`}
+        src={`${import.meta.env.BASE_URL}legacy-game.html?v=scenario-select-4`}
         allow="fullscreen"
       />
     </main>
