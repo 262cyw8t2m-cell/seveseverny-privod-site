@@ -558,6 +558,14 @@ h2,h3{font-weight:700!important}
 #opsPanel{display:none!important;visibility:hidden!important;opacity:0!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;overflow:hidden!important}
 </style>
 
+<style>
+/* Remove legacy tactical action panel even where older style blocks forced it visible. */
+.ops-panel#opsPanel,#opsPanel,.ops-panel{display:none!important;visibility:hidden!important;opacity:0!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;overflow:hidden!important}
+/* Let the factory photograph occupy the overview canvas down to the status legend. */
+#view-overview .factory{height:calc(100vh - 54px)!important;min-height:640px!important;max-height:none!important}
+#view-overview .factoryPhoto{background-size:cover!important;background-position:center center!important}
+#view-overview .sceneLegend{z-index:6}
+</style>
 </head>
 <body><div class="shell">
 <aside class="rail" id="rail">
