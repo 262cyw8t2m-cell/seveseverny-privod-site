@@ -190,7 +190,8 @@ body{font-size:14px}
 .story-toast .toast-label{font-size:10px;letter-spacing:1.3px;color:#8bd2ff;font-weight:800;margin-bottom:5px}
 .story-toast .toast-text{font-size:13px;line-height:1.5}
 .factory.game-active{filter:saturate(1.06)}
-@keyframes sceneArrive{0%{opacity:.5;transform:translateY(14px);border-color:#9bdfff}100%{opacity:1;transform:translateY(0);border-color:#42647b}}\n@keyframes sceneSweep{0%,55%{left:-40%;opacity:0}70%{opacity:1}100%{left:130%;opacity:0}}
+@keyframes sceneArrive{0%{opacity:.5;transform:translateY(14px);border-color:#9bdfff}100%{opacity:1;transform:translateY(0);border-color:#42647b}}
+@keyframes sceneSweep{0%,55%{left:-40%;opacity:0}70%{opacity:1}100%{left:130%;opacity:0}}
 @keyframes livePulse{50%{opacity:.35;transform:scale(.8)}}
 @keyframes impactIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 
@@ -847,8 +848,8 @@ function startIntroTour(steps, label){
  });
  tour.start();
 }
-function startWelcomeTour(){ return; }
-function startTurnTour(){ return; }
+function startWelcomeTour() { return; }
+function startTurnTour() { return; }
 
 
 const tourVisited=new Set();
@@ -856,30 +857,25 @@ function showWelcomeScreen(){
  const cover=document.createElement("div");cover.id="welcomeScreen";
  const style=document.createElement("style");
  style.textContent=`#scenarioSelect{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 10%,#1d3a50ee,#06101af7 68%);overflow:auto}#scenarioSelect .scenarioPanel{width:min(1040px,100%);background:linear-gradient(145deg,#122432,#0b1722);border:1px solid #35536a;border-radius:20px;padding:clamp(20px,4vw,38px);box-shadow:0 24px 80px #0009}#scenarioSelect .scenarioEyebrow{font-size:11px;letter-spacing:.16em;color:#83c9ef;font-weight:700}#scenarioSelect h1{font-size:clamp(30px,5vw,48px);margin:8px 0 4px;letter-spacing:-.04em}#scenarioSelect .scenarioLead{color:#a9bdcc;max-width:760px;margin:0 0 24px;line-height:1.65}#scenarioSelect .scenarioCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}#scenarioSelect .scenarioCard{display:flex;flex-direction:column;gap:12px;padding:18px;border:1px solid #2b465a;border-radius:14px;background:#0d1b27;min-height:250px}#scenarioSelect .scenarioCard h2{font-size:17px;margin:0}#scenarioSelect .scenarioCard p{color:#a6bac9;font-size:13px;line-height:1.55;margin:0;flex:1}#scenarioSelect .scenarioCard .scenarioTag{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#7ebfe6}#scenarioSelect .scenarioCard button{width:100%;background:#19384e;border-color:#416983;font-weight:700}#scenarioSelect .scenarioNote{margin-top:18px;border-top:1px solid #263d4e;padding-top:14px;color:#8da5b7;font-size:12px;line-height:1.55}#scenarioSelect .scenarioChosen{border-color:#68bce8;box-shadow:0 0 0 1px #68bce8 inset}#scenarioSelect .scenarioCard button:disabled{opacity:.45}@media(max-width:760px){#scenarioSelect .scenarioCards{grid-template-columns:1fr}#scenarioSelect .scenarioCard{min-height:0}}`;
- document.head.appendChild(style);
- cover.innerHTML=`<div id="scenarioSelect"><div class="scenarioPanel"><div class="scenarioEyebrow">УПРАВЛЕНЧЕСКИЙ СИМУЛЯТОР · СЕВЕРНЫЙ ПРИВОД</div><h1>Выберите кризисный сценарий</h1><p class="scenarioLead">Каждый сценарий — отдельная управленческая ситуация. Изучите вводные и выберите проблему, которую предстоит решать генеральному директору.</p><div class="scenarioCards"><article class="scenarioCard" data-scenario="finance"><div class="scenarioTag">Сценарий 01 · Финансы</div><h2>Завод на грани</h2><p>Финансирование сокращено, денежного потока не хватает на текущие обязательства. Нужно сохранить ликвидность и не допустить остановки производства.</p><button type="button">Выбрать сценарий</button></article><article class="scenarioCard" data-scenario="supply"><div class="scenarioTag">Сценарий 02 · Снабжение</div><h2>Поставщик ушёл</h2><p>Ключевой иностранный поставщик прекратил поставки. Необходимо подобрать отечественную альтернативу, подтвердить качество и восстановить стабильное снабжение.</p><button type="button">Выбрать сценарий</button></article><article class="scenarioCard" data-scenario="staff"><div class="scenarioTag">Сценарий 03 · Персонал и технологии</div><h2>Людей не хватает</h2><p>Дефицит производственных работников увеличивает нагрузку и ограничивает выпуск. Предстоит оценить найм, обучение, автоматизацию и реальные ИИ-решения.</p><button type="button">Выбрать сценарий</button></article></div><div class="scenarioNote" id="scenarioNote">Сценарии и кризисные механики внедряются поэтапно. На этом промежуточном шаге выбор сохраняется как настройка запуска, а игровая кампания пока использует действующий прототип. Обучение отключено.</div><div style="display:flex;justify-content:flex-end;margin-top:16px"><button id="scenarioEnter" class="primary" disabled>Войти в текущий прототип →</button></div></div></div>`;
- document.body.appendChild(cover);
+ cover.innerHTML=`<div id="scenarioSelect"><div class="scenarioPanel"><div class="scenarioEyebrow">УПРАВЛЕНЧЕСКИЙ СИМУЛЯТОР · СЕВЕРНЫЙ ПРИВОД</div><h1>Выберите кризисный сценарий</h1><p class="scenarioLead">Каждый сценарий — отдельная управленческая ситуация. Изучите вводные и выберите проблему, которую предстоит решать генеральному директору.</p><div class="scenarioCards"><article class="scenarioCard" data-scenario="finance"><div class="scenarioTag">Сценарий 01 · Финансы</div><h2>Завод на грани</h2><p>Финансирование сокращено, денежного потока не хватает на текущие обязательства. Нужно сохранить ликвидность и не допустить остановки производства.</p><button type="button">Выбрать сценарий</button></article><article class="scenarioCard" data-scenario="supply"><div class="scenarioTag">Сценарий 02 · Снабжение</div><h2>Поставщик ушёл</h2><p>Ключевой иностранный поставщик прекратил поставки. Необходимо подобрать отечественную альтернативу, подтвердить качество и восстановить стабильное снабжение.</p><button type="button">Выбрать сценарий</button></article><article class="scenarioCard" data-scenario="staff"><div class="scenarioTag">Сценарий 03 · Персонал и технологии</div><h2>Людей не хватает</h2><p>Дефицит производственных работников увеличивает нагрузку и ограничивает выпуск. Предстоит оценить найм, обучение, автоматизацию и реальные ИИ-решения.</p><button type="button">Выбрать сценарий</button></article></div><div class="scenarioNote" id="scenarioNote">Кризисные сценарии подключены к отдельной системе этапов и решений. Выберите один сценарий; он будет запущен как самостоятельная партия. Обучение отключено.</div><div style="display:flex;justify-content:flex-end;margin-top:16px"><button id="scenarioEnter" class="primary" disabled>Войти в текущий прототип →</button></div></div></div>`;
+ document.body.appendChild(style);document.body.appendChild(cover);
  let selected=null;
  cover.querySelectorAll(".scenarioCard").forEach(card=>card.querySelector("button").addEventListener("click",()=>{
-  selected=card.dataset.scenario;
-  cover.querySelectorAll(".scenarioCard").forEach(x=>x.classList.toggle("scenarioChosen",x===card));
+  selected=card.dataset.scenario;cover.querySelectorAll(".scenarioCard").forEach(x=>x.classList.toggle("scenarioChosen",x===card));
   const names={finance:"Финансовый кризис",supply:"Импортозамещение",staff:"Кадровый кризис и внедрение ИИ"};
-  document.getElementById("scenarioNote").textContent="Выбран сценарий: "+names[selected]+". Его полноценная кризисная механика будет подключена отдельной итерацией. Сейчас запускается действующий игровой прототип.";
+  document.getElementById("scenarioNote").textContent="Выбран сценарий: "+names[selected]+". Сценарий запускается как самостоятельная кризисная партия.";
   document.getElementById("scenarioEnter").disabled=false;
  }));
- document.getElementById("scenarioEnter").addEventListener("click",()=>{
-  if(!selected)return;
-  window.activeScenarioKey=selected;
-  cover.remove();style.remove();switchView("overview");
- });
+ document.getElementById("scenarioEnter").addEventListener("click",()=>{if(!selected)return;window.activeScenarioKey=selected;cover.remove();style.remove();if(window.startScenarioRuntime){window.startScenarioRuntime(selected);}else{switchView("overview");}});
 }
 
-function startTabTour(view){ return; }
+function startTabTour(view) { return; }
 
 addMsg("Система","Добро пожаловать на завод. Вы директор. Начните с решения первого хода и используйте совет директоров, чтобы сопоставить позиции.",false);
 render();
 setTimeout(()=>showWelcomeScreen(),250);
 </script>
+<script src="./scenario-runtime.js?v=crisis-runtime-2"></script>
 <script>
 (function(){
  let activeTip=null, hideTimer=null;
@@ -907,5 +903,4 @@ setTimeout(()=>showWelcomeScreen(),250);
 })();
 </script>
 
-<script src="/scene-life.js"></script>
 </body></html>\n<!-- gameplay scenario layer v2: narrative beats, consequence feedback and event toast -->\n
