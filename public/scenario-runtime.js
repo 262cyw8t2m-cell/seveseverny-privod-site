@@ -46,16 +46,30 @@
   if(game.selected===null||game.done)return;
   const st=stage(),idx=game.selected,opt=st.opts[idx],eff=st.effects[idx],m=game.scenario.metrics;
   const before={...m};
+  // Scenario-specific capability tracks: choices affect the operating solution, not only generic KPIs.
+  const profileTracks={
+   finance:{labels:["Платёжная дисциплина","Надёжность критичных поставок","Контроль затрат"],values:[45,45,45],
+    gains:[[12,4,-10],[10,8,-8],[8,6,-12],[10,4,-6],[12,10,-8]]},
+   supply:{labels:["Квалификация аналога","Устойчивость цепочки поставок","Готовность серийного перехода"],values:[25,20,15],
+    gains:[[10,8,-10],[12,8,-8],[14,10,-12],[12,14,-8],[10,12,-10]]},
+   staff:{labels:["Покрытие дефицита навыков","Готовность автоматизации","Безопасность технологического перехода"],values:[25,20,35],
+    gains:[[12,8,-10],[10,12,-8],[12,14,-10],[12,8,-12],[14,12,-10]]}
+  };
+  const profile=profileTracks[game.scenario.key];
+  const trackRow=profile.gains[game.turn]||[0,0,0];
+  const trackChanges=trackRow.map((v,j)=>idx===0?v:idx===1?Math.round(v*.65):Math.round(-v*.8));
+  m.special=profile.values.map((v,j)=>Math.max(0,Math.min(100,v+trackChanges[j])));
+  const profileImpact=profile.labels.map((label,j)=>label+": "+(trackChanges[j]>=0?"+":"")+trackChanges[j]+" п.п. (текущее значение "+m.special[j]+")").join("; ");
   m.cash=Math.max(0,+(m.cash+eff.cash).toFixed(2));m.continuity=Math.max(0,Math.min(100,m.continuity+eff.continuity));m.confidence=Math.max(0,Math.min(100,m.confidence+eff.confidence));m.progress=Math.max(0,Math.min(100,m.progress+eff.progress));m.risk=Math.max(0,Math.min(100,m.risk+eff.risk));
   game.money=m.cash;game.shipped=m.continuity;game.trust=m.confidence;game.impl=m.progress;game.late=m.risk;
-  const impact="Последствия выбранного действия: денежный резерв "+(eff.cash>=0?"+":"")+eff.cash.toFixed(2).replace(".",",")+" млн ₽; устойчивость выпуска "+(eff.continuity>=0?"+":"")+eff.continuity+" п.п.; доверие "+(eff.confidence>=0?"+":"")+eff.confidence+" п.п.; прогресс кризисного плана "+(eff.progress>=0?"+":"")+eff.progress+" п.п.; критические риски "+(eff.risk>=0?"+":"")+eff.risk+" п.п.";
+  const impact="Профильное последствие: "+profileImpact+".\\n\\nПоследствия выбранного действия: денежный резерв "+(eff.cash>=0?"+":"")+eff.cash.toFixed(2).replace(".",",")+" млн ₽; устойчивость выпуска "+(eff.continuity>=0?"+":"")+eff.continuity+" п.п.; доверие "+(eff.confidence>=0?"+":"")+eff.confidence+" п.п.; прогресс кризисного плана "+(eff.progress>=0?"+":"")+eff.progress+" п.п.; критические риски "+(eff.risk>=0?"+":"")+eff.risk+" п.п.";
   game.journal.push({stage:st.code,choice:opt[0],effect:opt[2]+" "+impact});game.chosen.push(idx);
   document.getElementById("impactTitle").textContent="ЭТАП "+(game.turn+1)+" · ПОСЛЕДСТВИЯ РЕШЕНИЯ";
   document.getElementById("impactCopy").textContent=opt[2]+"\n\n"+impact;
   document.getElementById("turnImpact").style.display="flex";
   showStoryToast("ЭТАП "+(game.turn+1)+" · "+st.name,opt[2]+"\n\n"+impact);
   game.turn++;game.selected=null;game.opsUsed=false;game.opsNote="";
-  if(game.turn>=stages.length){const goal=game.scenario.success;const passed=m.cash>=goal.cash&&m.continuity>=goal.continuity&&m.confidence>=goal.confidence&&m.progress>=goal.progress&&m.risk<=goal.risk;game.done=true;game.journal.push({stage:"ИТОГ",choice:passed?"Кризис преодолен устойчиво":"Кризис завершен, но устойчивость не подтверждена",effect:"Критерии: резерв ≥ "+goal.cash+" млн ₽; устойчивость выпуска ≥ "+goal.continuity+"; доверие ≥ "+goal.confidence+"; прогресс ≥ "+goal.progress+"; риски ≤ "+goal.risk+". Фактически: "+m.cash.toFixed(2)+" млн ₽; выпуск "+m.continuity;});document.getElementById("pageTitle").textContent=passed?"Кризис преодолен":"Итоги кризисного сценария";document.getElementById("impactTitle").textContent=passed?"КРИЗИС ПРЕОДОЛЕН":"СЦЕНАРИЙ ЗАВЕРШЕН · ЦЕЛИ НЕ ДОСТИГНУТЫ";document.getElementById("impactCopy").textContent=game.journal[game.journal.length-1].effect;switchView("journal");}
+  if(game.turn>=stages.length){const goal=game.scenario.success;const passed=m.cash>=goal.cash&&m.continuity>=goal.continuity&&m.confidence>=goal.confidence&&m.progress>=goal.progress&&m.risk<=goal.risk;game.done=true;game.journal.push({stage:"ИТОГ",choice:passed?"Кризис преодолен устойчиво":"Кризис завершен, но устойчивость не подтверждена",effect:"Критерии: резерв ≥ "+goal.cash+" млн ₽; устойчивость выпуска ≥ "+goal.continuity+"; доверие ≥ "+goal.confidence+"; прогресс ≥ "+goal.progress+"; риски ≤ "+goal.risk+". Фактически: "+m.cash.toFixed(2)+" млн ₽; выпуск "+m.continuity+". Профильные показатели: "+profile.labels.map((label,j)=>label+" — "+(m.special?m.special[j]:profile.values[j])+"/100").join("; ");});document.getElementById("pageTitle").textContent=passed?"Кризис преодолен":"Итоги кризисного сценария";document.getElementById("impactTitle").textContent=passed?"КРИЗИС ПРЕОДОЛЕН":"СЦЕНАРИЙ ЗАВЕРШЕН · ЦЕЛИ НЕ ДОСТИГНУТЫ";document.getElementById("impactCopy").textContent=game.journal[game.journal.length-1].effect;switchView("journal");}
   render();pulseTurnEffects();document.getElementById("forecast").style.display="none";if(!game.done)switchView("decision");
  };
  const originalRender=window.render;
