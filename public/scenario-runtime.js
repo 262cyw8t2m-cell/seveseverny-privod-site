@@ -25,7 +25,8 @@
   window.activeScenarioKey=key;
   stages.splice(0,stages.length,...cfg.stages);
   game.turn=0;game.money=cfg.start.cash;game.shipped=cfg.start.continuity;game.trust=cfg.start.confidence;game.impl=cfg.start.progress;game.late=cfg.start.risk;game.selected=null;game.done=false;game.journal=[];game.orderShip=[0,0,0];game.chosen=[];game.opsUsed=false;game.opsNote="";
-  game.scenario={key,metrics:{...cfg.start},success:cfg.success};
+  const initialProfile={finance:[45,45,45],supply:[25,20,15],staff:[25,20,35]}[key]||[25,20,15];
+  game.scenario={key,metrics:{...cfg.start,special:[...initialProfile]},success:cfg.success,special:[...initialProfile]};
   window.scenarioRuntimeActive=true;
   const labels=document.querySelectorAll(".kpi .label");
   const values=Object.keys(labels).length;
@@ -101,8 +102,9 @@
   const trackRow=profile.gains[game.turn]||[0,0,0];
   const trackChanges=trackRow.map((v,j)=>idx===0?v:idx===1?Math.round(v*.65):Math.round(-v*.8));
   if(!game.scenario.special)game.scenario.special=[...profile.values];
+  game.scenario.metrics.special=game.scenario.special;
   game.scenario.special=game.scenario.special.map((v,j)=>Math.max(0,Math.min(100,v+trackChanges[j])));
-  m.special=game.scenario.special;
+  m.special=[...game.scenario.special];
   const profileImpact=profile.labels.map((label,j)=>label+": "+(trackChanges[j]>=0?"+":"")+trackChanges[j]+" п.п. (текущее значение "+m.special[j]+")").join("; ");
   m.cash=Math.max(0,+(m.cash+eff.cash).toFixed(2));m.continuity=Math.max(0,Math.min(100,m.continuity+eff.continuity));m.confidence=Math.max(0,Math.min(100,m.confidence+eff.confidence));m.progress=Math.max(0,Math.min(100,m.progress+eff.progress));m.risk=Math.max(0,Math.min(100,m.risk+eff.risk));
   game.money=m.cash;game.shipped=m.continuity;game.trust=m.confidence;game.impl=m.progress;game.late=m.risk;
@@ -125,7 +127,7 @@ document.getElementById("money").textContent=m.cash.toFixed(2).replace(".",",")+
    supply:{nav:"Устойчивость поставок",heading:"ВОССТАНОВЛЕНИЕ ЦЕПОЧКИ ПОСТАВОК",metrics:[["Квалификация аналога","Техническое подтверждение отечественного компонента"],["Устойчивость цепочки поставок","Резервные источники и подтвержденные сроки"],["Готовность серийного перехода","Подтверждение качества и управляемое внедрение"]],accent:"#61b8e8",wash:"#142b3a",secondary:[["Непрерывность производственной программы",Math.round(m.continuity)+"/100","Условная готовность поддерживать выпуск"],["Риск остановки из-за дефицита",Math.round(m.risk)+"%","Сценарная оценка угрозы остановки"]],financeGoals:[["Минимальная непрерывность выпуска",game.scenario.success.continuity+"/100"],["Квалификация аналога", "75% и выше"],["Допустимый риск остановки",game.scenario.success.risk+"% или ниже"]]},
    staff:{nav:"Кадровая и технологическая готовность",heading:"ВОССТАНОВЛЕНИЕ КОМАНДЫ И НАВЫКОВ",metrics:[["Покрытие дефицита навыков","Обучение, наставничество и закрытие вакансий"],["Готовность автоматизации","Проверка технологии на ограниченном пилоте"],["Безопасность технологического перехода","Управляемость изменения и критерии остановки"]],accent:"#57c58a",wash:"#173025",secondary:[["Командная поддержка",Math.round(m.confidence)+"%","Оценка доверия к действиям руководства"],["Непрерывность работы участков",Math.round(m.continuity)+"/100","Условная устойчивость рабочих процессов"]],financeGoals:[["Покрытие дефицита навыков","75% и выше"],["Командная поддержка",game.scenario.success.confidence+"% и выше"],["Допустимый риск кадрового сбоя",game.scenario.success.risk+"% или ниже"]]}
   }[game.scenario.key];
-  const profileVals=game.scenario.special||[25,20,15];
+  const profileVals=game.scenario.metrics.special||game.scenario.special||[25,20,15];
   const crisisVisual={metrics:profileSpecs.metrics,accent:profileSpecs.accent,wash:profileSpecs.wash};
   const ordersNav=document.querySelector('.nav[data-view="orders"] .navtext');if(ordersNav)ordersNav.textContent=profileSpecs.nav;
   const financeRows=document.querySelectorAll("#view-finance .card:nth-child(2) .orderRow");
