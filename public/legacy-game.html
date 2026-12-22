@@ -903,4 +903,92 @@ setTimeout(()=>showWelcomeScreen(),250);
 })();
 </script>
 
+
+<script id="board-expansion-v1">
+(function(){
+ if(window.__boardExpansionV1)return;window.__boardExpansionV1=true;
+ const roles=[
+  {id:"finance",role:"Финансовый директор",name:"Олег Власов",stance:"Ликвидность и дисциплина затрат",line:"Сопоставляю платежный календарь, резерв и стоимость решений."},
+  {id:"production",role:"Директор по производству",name:"Марина Соколова",stance:"Выпуск и мощности участков",line:"Проверяю загрузку, узкие места и выполнимость сменного плана."},
+  {id:"hr",role:"Директор по персоналу",name:"Елена Миронова",stance:"Компетенции и устойчивость команды",line:"Оцениваю кадровое покрытие, обучение, нагрузку и удержание."},
+  {id:"supply",role:"Директор по снабжению и логистике",name:"Денис Крылов",stance:"Комплектующие и сроки поставок",line:"Контролирую поставщиков, запасы, логистические риски и сроки."},
+  {id:"technical",role:"Технический директор",name:"Ирина Белова",stance:"Технология, качество и надежность",line:"Не поддерживаю внедрение без технической проверки и критериев качества."},
+  {id:"digital",role:"Директор по цифровизации и автоматизации",name:"Алексей Громов",stance:"Цифровые системы и автоматизация",line:"Оцениваю применимость автоматизации, интеграцию и ограничения технологии."}
+ ];
+ const rosterNames=[
+  ["Виктория Лебедева","Павел Козлов","Сергей Данилов","Анна Романова","Михаил Орлов"],
+  ["Андрей Федоров","Наталья Волкова","Роман Егоров","Татьяна Смирнова","Илья Захаров"],
+  ["Ольга Васильева","Дмитрий Новиков","Светлана Павлова","Кирилл Макаров","Мария Кузнецова"],
+  ["Владимир Попов","Екатерина Соколова","Артем Васильев","Юлия Морозова","Максим Петров"],
+  ["Константин Никитин","Анастасия Фролова","Евгений Киселев","Дарья Белова","Георгий Семенов"],
+  ["Борис Александров","Людмила Андреева","Вадим Захаров","Полина Григорьева","Степан Мельников"]
+ ];
+ const profiles=[
+  ["Опыт управления бюджетом и платежным календарем","Сильная сторона — анализ ликвидности; предпочитает осторожные решения.","Опыт планирования затрат и договорных обязательств","Сильная сторона — переговоры с кредиторами; внимателен к рискам.","Опыт финансового контроля производственных проектов","Сильная сторона — сценарное планирование; требует прозрачных данных."],
+  ["Опыт управления производственными сменами","Сильная сторона — планирование выпуска; требователен к дисциплине.","Опыт балансировки мощностей и устранения узких мест","Сильная сторона — оперативная координация; осторожен с перегрузкой.","Опыт организации серийного производства","Сильная сторона — стандартизация; не любит частые изменения плана."],
+  ["Опыт найма и развития рабочих команд","Сильная сторона — обучение; уделяет внимание удержанию.","Опыт кадрового планирования и оценки компетенций","Сильная сторона — работа с мастерами; предпочитает системные меры.","Опыт организации наставничества и смен","Сильная сторона — вовлеченность; внимательно оценивает сверхурочные."],
+  ["Опыт управления закупками и поставщиками","Сильная сторона — диверсификация; не допускает избыточных запасов.","Опыт логистики и планирования критичных компонентов","Сильная сторона — переговоры; быстро выявляет риски сроков.","Опыт квалификации поставщиков","Сильная сторона — контроль надежности; требует резервного плана.","Опыт управления цепочками поставок","Сильная сторона — оптимизация маршрутов; осторожен с единственным источником."],
+  ["Опыт технической подготовки производства","Сильная сторона — анализ причин дефектов; строг к допускам.","Опыт модернизации оборудования и технологических процессов","Сильная сторона — испытания; предпочитает пилот до масштабирования.","Опыт управления качеством и технической документацией","Сильная сторона — надежность; требует подтвержденных результатов.","Опыт инженерного сопровождения серийного выпуска","Сильная сторона — техническая экспертиза; не принимает неподтвержденные решения."],
+  ["Опыт внедрения цифровых систем на производстве","Сильная сторона — интеграция; учитывает киберриски.","Опыт промышленной автоматизации","Сильная сторона — подбор технологии; оценивает окупаемость.","Опыт цифровизации процессов и аналитики","Сильная сторона — работа с данными; требует корректных исходных данных.","Опыт роботизации производственных операций","Сильная сторона — автоматизация повторяемых задач; учитывает безопасность."]
+ ];
+ const roster=roles.map((r,ri)=>rosterNames[ri].map((name,ci)=>({name,role:r.role,stance:profiles[ri][ci*2+1]||profiles[ri][1],line:profiles[ri][ci*2]||profiles[ri][0],candidateId:r.id+"-"+ci})));
+ leaders.splice(0,leaders.length,...roles.map(r=>({...r})));
+ let selectedDirector=0,groupMeeting=false;
+ window.selectDirector=function(index){
+  selectedDirector=Math.max(0,Math.min(index,leaders.length-1));groupMeeting=false;
+  document.querySelectorAll("#boardLeaders .leader").forEach((el,i)=>el.classList.toggle("selected",i===selectedDirector));
+  const l=leaders[selectedDirector];
+  document.getElementById("meetingTitle").textContent="Личное совещание · "+l.name+" · "+l.role;
+  document.getElementById("boardChatInput").placeholder="Сообщение для "+l.name+"...";
+ };
+ window.startGroupMeeting=function(){
+  groupMeeting=true;document.querySelectorAll("#boardLeaders .leader").forEach(el=>el.classList.remove("selected"));
+  document.getElementById("meetingTitle").textContent="Общее совещание · обращение ко всем 6 руководителям";
+  document.getElementById("boardChatInput").placeholder="Обращение ко всем руководителям...";
+ };
+ function reply(l,m){
+  const q=m.toLowerCase(),role=l.id;
+  if(/привет|здравств|добрый|как дела/.test(q))return "На связи. По направлению «"+l.role+"» готов(а) разобрать текущие ограничения и предложить действия.";
+  if(/деньг|бюджет|резерв|стоим|затрат/.test(q))return role==="finance"?"Сначала сверю платежный календарь, обязательные расходы и доступный резерв. Нужны сумма, срок и допустимый риск.": "Финансовые ограничения напрямую влияют на мою область. Предлагаю оценить стоимость, срок и операционный компромисс до утверждения.";
+  if(/срок|клиент|заказ|отгруз/.test(q))return role==="production"?"Сверю загрузку участков и реалистичный выпуск по сменам; обещать срок без проверки узкого места нельзя.":role==="supply"?"Проверю подтвержденные даты поставки, складской остаток и риск срыва; отдельно отмечу критичные позиции.":"Срок зависит от готовности моей функции. Могу дать оценку после проверки текущего плана и ограничений.";
+  if(/кадр|обуч|найм|люд|сверхур/.test(q))return role==="hr"?"Нужно определить требуемые компетенции и покрытие смен, затем сопоставить найм, обучение и перераспределение с нагрузкой.":role==="production"?"Покажу операции, где нехватка людей реально ограничивает выпуск; перераспределение не должно создать новое узкое место.":"Кадровое решение важно для моей области; предлагаю согласовать требования к компетенции и график.";
+  if(/автомат|робот|ии|цифров/.test(q))return role==="digital"?"Сначала формализуем задачу, доступность данных, интеграционные и безопасностные ограничения. Пилот должен иметь измеримый критерий результата.":role==="technical"?"Технологию нужно проверить на совместимость с оборудованием, требованиями качества и безопасностью до серийного применения.":"Поддержу обсуждение при условии, что решение подтверждено применимостью, затратами и ответственным владельцем.";
+  return l.line+" Для предметной оценки уточните показатель, срок и ограничение, которое нужно снять.";
+ }
+ window.sendBoardMessage=function(){
+  const input=document.getElementById("boardChatInput"),m=input.value.trim();if(!m)return;
+  const box=document.getElementById("boardChat");
+  const add=(by,txt,me)=>{const d=document.createElement("div");d.className="msg"+(me?" me":"");const b=document.createElement("span");b.className="by";b.textContent=by;const t=document.createElement("span");t.className="body";t.textContent=txt;d.append(b,t);box.appendChild(d);box.scrollTop=box.scrollHeight;};
+  add("Вы, генеральный директор",m,true);input.value="";
+  (groupMeeting?leaders:[leaders[selectedDirector]]).forEach(l=>add(l.name+" · "+l.role,reply(l,m),false));
+ };
+ const management=document.createElement("div");management.id="boardManagement";management.className="board-management";
+ management.innerHTML='<div class="board-management-head"><strong>Состав команды и кадровый резерв</strong><span>6 должностей · по 5 кандидатов на замену</span></div><div id="activeDirectorGrid" class="active-director-grid"></div><div class="reserve-controls"><label for="reserveRole">Должность</label><select id="reserveRole"></select><label for="reserveCandidate">Кандидат из резерва</label><select id="reserveCandidate"></select><button id="appointCandidate" class="primary" type="button">Назначить вместо действующего директора</button><p class="reserve-note">Резервные персонажи — игровые кандидаты. Назначение меняет состав совета и доступные реплики.</p></div>';
+ const css=document.createElement("style");css.textContent="#boardManagement{margin:0 0 16px;padding:13px;border:1px solid #2b4a60;border-radius:11px;background:linear-gradient(145deg,#102535,#0a1a27)}.board-management-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}.board-management-head span,.reserve-note{color:#8fa9bb;font-size:12px}.active-director-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.active-director{border:1px solid #29465b;border-radius:8px;padding:9px;background:#0d1d2a}.active-director strong{display:block;font-size:12px}.active-director small{display:block;color:#9bb2c4;margin:3px 0 7px}.reserve-controls{display:grid;grid-template-columns:auto minmax(140px,1fr) auto minmax(140px,1fr) auto;gap:8px;align-items:center;margin-top:12px}.reserve-controls label{font-size:12px;color:#a8bdce}.reserve-controls select{background:#0b1924;color:#e7edf3;border:1px solid #30495c;border-radius:7px;padding:8px;min-width:0}.reserve-note{grid-column:1/-1;margin:0}@media(max-width:850px){.active-director-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.reserve-controls{grid-template-columns:1fr 1fr}.reserve-controls label{grid-column:auto}.reserve-controls button,.reserve-note{grid-column:1/-1}}";
+ document.head.appendChild(css);
+ const boardBody=document.querySelector("#view-board .cardBody");
+ if(boardBody){boardBody.insertBefore(management,boardBody.firstChild);}
+ const roleSelect=management.querySelector("#reserveRole"),candidateSelect=management.querySelector("#reserveCandidate");
+ roles.forEach((r,i)=>{const o=document.createElement("option");o.value=i;o.textContent=r.role;roleSelect.appendChild(o);});
+ function fillCandidates(){candidateSelect.innerHTML="";roster[+roleSelect.value].forEach((c,i)=>{const o=document.createElement("option");o.value=i;o.textContent=c.name+" — "+c.line;candidateSelect.appendChild(o);});}
+ roleSelect.addEventListener("change",fillCandidates);
+ management.querySelector("#appointCandidate").addEventListener("click",()=>{
+  const ri=+roleSelect.value,ci=+candidateSelect.value,c=roster[ri][ci];
+  leaders[ri]={...c,id:roles[ri].id,role:roles[ri].role,stance:c.stance,line:c.line};
+  roster[ri].splice(ci,1);
+  roster[ri].push({name:"Резерв пополнен",role:roles[ri].role,stance:"Новый кандидат будет сформирован при следующем обновлении резерва.",line:"Профиль кандидата пока не заполнен.",candidateId:roles[ri].id+"-replacement"});
+  selectedDirector=ri;groupMeeting=false;fillCandidates();drawManagers();window.render();
+  document.getElementById("meetingTitle").textContent="Назначен руководитель · "+leaders[ri].name+" · "+leaders[ri].role;
+  const box=document.getElementById("boardChat");box.innerHTML="";const d=document.createElement("div");d.className="msg";d.textContent=leaders[ri].name+" назначен(а) на должность. Профиль и реплики обновлены.";box.appendChild(d);
+ });
+ function drawManagers(){
+  const grid=management.querySelector("#activeDirectorGrid");grid.innerHTML="";
+  leaders.forEach((l,i)=>{const card=document.createElement("div");card.className="active-director";const name=document.createElement("strong");name.textContent=l.name;const role=document.createElement("small");role.textContent=l.role;const btn=document.createElement("button");btn.type="button";btn.textContent="Выбрать резерв для должности";btn.onclick=()=>{roleSelect.value=i;fillCandidates();};card.append(name,role,btn);grid.appendChild(card);});
+ }
+ fillCandidates();drawManagers();
+ const originalRender=window.render;
+ if(typeof originalRender==="function"){window.render=function(){originalRender();drawManagers();};}
+ window.render();
+})();
+</script>
 </body></html>\n<!-- gameplay scenario layer v2: narrative beats, consequence feedback and event toast -->\n
