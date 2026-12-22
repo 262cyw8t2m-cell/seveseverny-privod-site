@@ -863,7 +863,7 @@ function showWelcomeScreen(){
  cover.querySelectorAll(".scenarioCard").forEach(card=>card.querySelector("button").addEventListener("click",()=>{
   selected=card.dataset.scenario;cover.querySelectorAll(".scenarioCard").forEach(x=>x.classList.toggle("scenarioChosen",x===card));
   const names={finance:"Финансовый кризис",supply:"Импортозамещение",staff:"Кадровый кризис и внедрение ИИ"};
-  document.getElementById("scenarioNote").textContent="Выбран сценарий: "+names[selected]+". Сценарий запускается как самостоятельная кризисная партия.";
+  document.getElementById("scenarioNote").textContent="Выбран сценарий: "+names[selected]+". Сценарий запускается как самостоятельная кризисная партия.";document.getElementById("scenarioEnter").textContent="Запустить сценарий: "+names[selected]+" →";
   document.getElementById("scenarioEnter").disabled=false;
  }));
  document.getElementById("scenarioEnter").addEventListener("click",()=>{if(!selected)return;window.activeScenarioKey=selected;cover.remove();style.remove();if(typeof window.startScenarioRuntime==="function"){window.startScenarioRuntime(selected);window.scenarioRuntimeActive=true;switchView("decision");}else{addMsg("Система","Ошибка запуска кризисного сценария: модуль решений не загружен. Перезагрузите страницу.",true);switchView("decision");}});
