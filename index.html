@@ -660,7 +660,7 @@ const leaders=[
 let game={turn:0,money:6,shipped:0,trust:55,impl:0,late:0,selected:null,done:false,journal:[],orderShip:[0,0,0],chosen:[],opsUsed:false,opsNote:""};
 const orders=[{id:"СП-41",client:"Лифтстрой",qty:5,due:2},{id:"СП-42",client:"Невский квартал",qty:10,due:5},{id:"СП-43",client:"Полярный порт",qty:11,due:8}];
 const fmt=x=>x.toFixed(1).replace(".",",");
-function stage(){return stages[Math.min(game.turn,7)]}
+function stage(){return stages[Math.min(game.turn,stages.length-1)]}
 function render(){
 let st=stage();document.getElementById("turnPill").textContent=game.done?"КАМПАНИЯ ЗАВЕРШЕНА":`ХОД ${game.turn+1} / 8 · ${st.code} — ${st.name.toUpperCase()}`;
 document.getElementById("stage").textContent=st.code;document.getElementById("eventTag").textContent=st.tag;document.getElementById("eventTitle").textContent=st.title;document.getElementById("eventText").textContent=st.text;
@@ -875,7 +875,7 @@ addMsg("Система","Добро пожаловать на завод. Вы �
 render();
 setTimeout(()=>showWelcomeScreen(),250);
 </script>
-<script src="./scenario-runtime.js?v=crisis-runtime-9"></script>
+<script src="./scenario-runtime.js?v=crisis-runtime-10"></script>
 <script>
 (function(){
  let activeTip=null, hideTimer=null;
