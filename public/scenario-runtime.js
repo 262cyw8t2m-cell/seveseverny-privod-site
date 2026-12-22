@@ -58,7 +58,7 @@
   const profile=profileTracks[game.scenario.key];
   const trackRow=profile.gains[game.turn]||[0,0,0];
   const trackChanges=trackRow.map((v,j)=>idx===0?v:idx===1?Math.round(v*.65):Math.round(-v*.8));
-  m.special=profile.values.map((v,j)=>Math.max(0,Math.min(100,v+trackChanges[j])));
+  if(!game.scenario.special)game.scenario.special=[...profile.values];\n  game.scenario.special=game.scenario.special.map((v,j)=>Math.max(0,Math.min(100,v+trackChanges[j])));\n  m.special=game.scenario.special;
   const profileImpact=profile.labels.map((label,j)=>label+": "+(trackChanges[j]>=0?"+":"")+trackChanges[j]+" п.п. (текущее значение "+m.special[j]+")").join("; ");
   m.cash=Math.max(0,+(m.cash+eff.cash).toFixed(2));m.continuity=Math.max(0,Math.min(100,m.continuity+eff.continuity));m.confidence=Math.max(0,Math.min(100,m.confidence+eff.confidence));m.progress=Math.max(0,Math.min(100,m.progress+eff.progress));m.risk=Math.max(0,Math.min(100,m.risk+eff.risk));
   game.money=m.cash;game.shipped=m.continuity;game.trust=m.confidence;game.impl=m.progress;game.late=m.risk;
