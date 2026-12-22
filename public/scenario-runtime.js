@@ -183,30 +183,80 @@ profileSpecs.financeGoals.forEach((g,i)=>{if(financeRows[i]){financeRows[i].chil
       window.render();
     }
   };
-  // Crisis dashboard hard sync: progress, chronology, goal values and native-style info hints.
-  const crisisHardSyncBase=window.render;
+  // Final authoritative scenario UI sync (operate on visible crisis view, regardless of tab id).
+  const finalCrisisRenderBase=window.render;
   window.render=function(){
-    crisisHardSyncBase();
+    finalCrisisRenderBase();
     if(!window.scenarioRuntimeActive||!game.scenario)return;
     const cfg=scenarios[game.scenario.key],m=game.scenario.metrics,n=cfg.stages.length;
-    const done=Math.min(game.turn,n),pct=Math.max(Math.round(m.progress||0),Math.round(done/n*100));
+    const done=Math.max(0,Math.min(game.turn,n));
+    const pct=Math.max(0,Math.min(100,Math.round(Math.max(Number(m.progress)||0,done/n*100))));
+    const stageNow=cfg.stages[Math.min(done,n-1)];
     const pill=document.getElementById("turnPill");
-    if(pill)pill.textContent=game.done?"КРИЗИС ЗАВЕРШЕН":"ХОД "+Math.min(done+1,n)+" / "+n+" · "+cfg.stages[Math.min(done,n-1)].code+" — "+cfg.stages[Math.min(done,n-1)].name.toUpperCase();
-    const situation=document.querySelector("#view-orders .situation");
+    if(pill)pill.textContent=game.done?"КРИЗИС ЗАВЕРШЕН":"ХОД "+Math.min(done+1,n)+" / "+n+" · "+stageNow.code+" — "+stageNow.name.toUpperCase();
+
+    // Explicitly override the generic factory metric (whose denominator was the old order count).
+    const stability=document.getElementById("shipped");
+    if(stability)stability.textContent=Math.round(m.continuity)+" / 100";
+    const goalStability=document.getElementById("goalShip");
+    if(goalStability)goalStability.textContent=Math.round(m.continuity)+" / 100";
+
+    const situation=document.querySelector(".situation");
     if(situation){
-      const bars=situation.querySelectorAll("div[style*='height:100%']");
-      if(bars.length){bars[0].style.width=pct+"%";bars[0].style.transition="width .35s ease";}
-      const strong=[...situation.querySelectorAll("strong")].find(el=>el.textContent.includes("Стабилизация кризиса"));
-      if(strong)strong.textContent="Стабилизация кризиса: "+pct+"%";
-      const spans=situation.querySelectorAll("span");const countSpan=[...spans].find(el=>el.textContent.includes("Этапов пройдено"));
-      if(countSpan)countSpan.textContent="Этапов пройдено: "+done+"/"+n;
+      const bar=situation.querySelector("div[style*='height:100%']");
+      if(bar){bar.style.width=pct+"%";bar.style.transition="width .45s ease";bar.style.minWidth=pct>0?"2px":"0";}
+      const label=[...situation.querySelectorAll("strong")].find(el=>el.textContent.includes("Стабилизация кризиса"));
+      if(label)label.textContent="Стабилизация кризиса: "+pct+"%";
+      const passed=[...situation.querySelectorAll("span")].find(el=>el.textContent.includes("Этапов пройдено"));
+      if(passed)passed.textContent="Этапов пройдено: "+done+"/"+n;
     }
-    const rows=document.querySelectorAll("#view-finance .card:nth-child(2) .orderRow");
-    const goals={
-      finance:[["Денежный резерв не ниже",m.cash>=cfg.success.cash?"ЦЕЛЬ ДОСТИГНУТА":cfg.success.cash.toFixed(2).replace(".",",")+" млн ₽"],["Прогресс антикризисного плана",pct+"% / "+cfg.success.progress+"%"],["Критические риски не выше",Math.round(m.risk)+"% / "+cfg.success.risk+"%"]],
-      supply:[["Непрерывность выпуска не ниже",Math.round(m.continuity)+" / "+cfg.success.continuity],["Квалификация аналога — цель",""+Math.round((game.scenario.special||[0])[0])+" / 75"],["Риск остановки не выше",Math.round(m.risk)+"% / "+cfg.success.risk+"%"]],
-      staff:[["Поддержка команды не ниже",Math.round(m.confidence)+"% / "+cfg.success.confidence+"%"],["Покрытие дефицита навыков — цель",""+Math.round((game.scenario.special||[0])[0])+" / 75"],["Риск кадрового сбоя не выше",Math.round(m.risk)+"% / "+cfg.success.risk+"%"]]
+
+    // Find the timeline by its own heading, not a brittle nth-child/tab-specific selector.
+    const timeline=[...document.querySelectorAll(".card")].find(card=>card.querySelector(".cardHead h2")?.textContent.trim()==="Этапы антикризисной программы");
+    if(timeline){
+      const rows=[...timeline.querySelectorAll(".cardBody .orderRow")];
+      cfg.stages.forEach((st,i)=>{
+        const row=rows[i];if(!row)return;
+        const passed=i<done,active=!game.done&&i===done;
+        const sub=row.querySelector(".sub");if(sub)sub.textContent=passed?"Этап пройден":active?"Текущий этап":"Ожидает выполнения";
+        const accent=game.scenario.key==="finance"?"#e7b45b":game.scenario.key==="supply"?"#61b8e8":"#57c58a";
+        row.style.borderLeft="3px solid "+(passed?"#57c58a":active?accent:"#294255");
+        const marker=row.querySelectorAll("strong")[1];
+        if(marker){marker.textContent=passed?"✓":active?"●":"○";marker.style.color=passed?"#57c58a":active?accent:"#91a6b8";}
+      });
+    }
+
+    // Update campaign goals by locating the campaign-goals card, and keep values meaningful.
+    const goalsCard=[...document.querySelectorAll(".card")].find(card=>card.querySelector(".cardHead h2")?.textContent.trim()==="Цели кампании");
+    const goalRows=goalsCard?[...goalsCard.querySelectorAll(".orderRow")]:[];
+    const goalData={
+      finance:[["Минимальный денежный резерв",cfg.success.cash.toFixed(2).replace(".",",")+" млн ₽"],["Прогресс финансового плана",pct+"% / "+cfg.success.progress+"%"],["Допустимый уровень критических рисков",cfg.success.risk+"% максимум"]],
+      supply:[["Целевая устойчивость выпуска",cfg.success.continuity+" / 100"],["Квалификация аналога", "75 / 100"],["Допустимый риск остановки",cfg.success.risk+"% максимум"]],
+      staff:[["Целевой уровень поддержки команды",cfg.success.confidence+"%"],["Покрытие дефицита навыков","75 / 100"],["Допустимый риск кадрового сбоя",cfg.success.risk+"% максимум"]]
     }[game.scenario.key];
-    rows.forEach((row,i)=>{if(!goals[i])return;const label=row.querySelector("div");const value=row.querySelector("strong");if(label)label.childNodes[0].textContent=goals[i][0]+" ";if(value)value.textContent=goals[i][1];});
+    goalRows.forEach((row,i)=>{if(!goalData[i])return;const label=row.querySelector("div");const value=row.querySelector("strong");if(label)label.childNodes[0].textContent=goalData[i][0]+" ";if(value)value.textContent=goalData[i][1];});
   };
+  // Tooltip behavior for dynamically inserted info icons: show a text bubble on hover/focus/click.
+  (function(){
+    if(window.__crisisDynamicTipsBound)return;window.__crisisDynamicTipsBound=true;
+    let tip=null,timer=null;
+    const close=()=>{clearTimeout(timer);if(tip){tip.remove();tip=null;}};
+    const show=el=>{
+      clearTimeout(timer);if(tip)tip.remove();
+      const content=el.getAttribute("data-tip");if(!content)return;
+      tip=document.createElement("div");tip.className="metricTip";tip.textContent=content;
+      Object.assign(tip.style,{position:"fixed",zIndex:"99999",maxWidth:"300px",padding:"10px 12px",background:"#142b3b",border:"1px solid #4d7895",borderRadius:"8px",color:"#e5eff7",fontSize:"12px",lineHeight:"1.45",boxShadow:"0 8px 24px #0008",whiteSpace:"normal"});
+      document.body.appendChild(tip);
+      const r=el.getBoundingClientRect(),b=tip.getBoundingClientRect();
+      tip.style.left=Math.max(8,Math.min(r.left,innerWidth-b.width-8))+"px";
+      tip.style.top=(r.bottom+b.height+8<innerHeight?r.bottom+8:Math.max(8,r.top-b.height-8))+"px";
+      tip.onmouseenter=()=>clearTimeout(timer);tip.onmouseleave=()=>timer=setTimeout(close,180);
+    };
+    document.addEventListener("mouseover",e=>{const el=e.target.closest?.(".info[data-tip]");if(el)show(el);});
+    document.addEventListener("mouseout",e=>{const el=e.target.closest?.(".info[data-tip]");if(el&&!el.contains(e.relatedTarget))timer=setTimeout(close,180);});
+    document.addEventListener("focusin",e=>{const el=e.target.closest?.(".info[data-tip]");if(el)show(el);});
+    document.addEventListener("focusout",e=>{if(e.target.closest?.(".info[data-tip]"))timer=setTimeout(close,180);});
+    document.addEventListener("click",e=>{const el=e.target.closest?.(".info[data-tip]");if(el){e.preventDefault();show(el);}});
+    window.addEventListener("resize",close);
+  })();
 })();
