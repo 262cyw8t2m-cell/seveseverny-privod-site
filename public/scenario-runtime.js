@@ -201,7 +201,8 @@ profileSpecs.financeGoals.forEach((g,i)=>{if(financeRows[i]){financeRows[i].chil
     const goalStability=document.getElementById("goalShip");
     if(goalStability)goalStability.textContent=Math.round(m.continuity)+" / 100";
 
-    const situation=document.querySelector(".situation");
+    const ordersRoot=document.getElementById("view-orders");
+    const situation=ordersRoot?ordersRoot.querySelector(".situation"):null;
     if(situation){
       const bar=situation.querySelector("[data-crisis-mainbar='true']");
       if(bar){bar.style.width=pct+"%";bar.style.transition="width .45s ease";bar.style.minWidth=pct>0?"2px":"0";}
@@ -210,6 +211,10 @@ profileSpecs.financeGoals.forEach((g,i)=>{if(financeRows[i]){financeRows[i].chil
       const passed=[...situation.querySelectorAll("span")].find(el=>el.textContent.includes("Этапов пройдено"));
       if(passed)passed.textContent="Этапов пройдено: "+done+"/"+n;
     }
+
+    // Explicitly refresh the decision journal in crisis mode from the authoritative game.journal array.
+    const journalRoot=document.getElementById("journal");
+    if(journalRoot){journalRoot.innerHTML=game.journal.length?game.journal.map((entry,i)=>"<div class='journalItem'><strong>Ход "+(entry.stage==="ИТОГ"?"ИТОГ":i+1)+" · "+entry.stage+"</strong><small>"+entry.choice+"</small><div>"+entry.effect+"</div></div>").join(""):"<p style='color:var(--muted)'>Здесь появятся принятые решения и их последствия.</p>";}
 
     // Find the timeline by its own heading, not a brittle nth-child/tab-specific selector.
     const timeline=[...document.querySelectorAll(".card")].find(card=>card.querySelector(".cardHead h2")?.textContent.trim()==="Этапы антикризисной программы");
