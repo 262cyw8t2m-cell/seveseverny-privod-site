@@ -38,6 +38,19 @@
   document.querySelectorAll(".kpi .info").forEach((el,i)=>el.setAttribute("data-tip",["Свободный денежный остаток сценария; решения изменяют его, включая затраты и возможные поступления.","Условная оценка непрерывности выпуска в кризисе. Это сценарный индикатор, не фактическая производственная статистика.","Сценарная оценка поддержки команды и доверия к действиям руководства.","Суммарный прогресс прохождения кризисных этапов; успешный финал также требует выполнения критериев устойчивости.","Оценка оставшихся критических рисков. Меньше — лучше."][i]));
   document.getElementById("pageTitle").textContent=cfg.title;
   document.getElementById("shipSub").textContent=cfg.subtitle;
+  // Make selected crisis unmistakable in the live game header and overview.
+  let crisisBanner=document.getElementById("liveCrisisBanner");
+  if(!crisisBanner){
+    crisisBanner=document.createElement("div");crisisBanner.id="liveCrisisBanner";
+    crisisBanner.style.cssText="margin:0 0 14px;padding:13px 16px;border:1px solid #4d7894;border-left:5px solid #61b8e8;border-radius:10px;background:linear-gradient(90deg,#17364b,#0d1b27);color:#eaf6ff;font-size:13px;line-height:1.55";
+    const topbar=document.querySelector(".topbar");if(topbar&&topbar.parentNode)topbar.parentNode.insertBefore(crisisBanner,topbar.nextSibling);
+  }
+  const banners={
+   finance:{label:"АКТИВНЫЙ КРИЗИС · ФИНАНСЫ",goal:"Ключевая задача: удержать ликвидность, договориться с кредиторами и восстановить оборотный капитал."},
+   supply:{label:"АКТИВНЫЙ КРИЗИС · ИМПОРТОЗАМЕЩЕНИЕ",goal:"Ключевая задача: подобрать отечественный аналог, провести квалификацию и вернуть устойчивость поставок."},
+   staff:{label:"АКТИВНЫЙ КРИЗИС · ДЕФИЦИТ КАДРОВ",goal:"Ключевая задача: закрыть дефицит навыков через найм, обучение и проверяемые технологические решения."}
+  };
+  crisisBanner.innerHTML="<strong>"+banners[key].label+"</strong><br>"+banners[key].goal+"<br><span style='color:#a9c5d8'>Текущий этап: "+cfg.stages[0].code+" · "+cfg.stages[0].name+"</span>";
   render();switchView("decision");
  };
  const originalConfirm=window.confirmDecision;
