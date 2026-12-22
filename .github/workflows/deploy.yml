@@ -28,6 +28,9 @@ jobs:
         with:
           node-version: 20
 
+      - name: Validate crisis runtime syntax
+        run: node --check public/scenario-runtime.js
+
       - name: Install dependencies
         run: npm install
 
