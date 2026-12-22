@@ -65,3 +65,12 @@
 
 
 - 2026-12-22: User screenshot showed legacy tutorial overlay despite successful prior deployment. Root-cause investigation found React shell `src/main.jsx` iframe used absolute `/legacy-game.html`, which is not reliably resolved under GitHub Pages project subpath; potential stale cache also considered. Updated iframe to `${import.meta.env.BASE_URL}legacy-game.html?v=scenario-select-1` for Pages-aware path and cache-busting. Commit `290f5adf4df0edbb0ac1afd1406f61c5b8ab2666`. Need confirm Actions deploy success and user browser shows selector.
+
+
+## Crisis scenario runtime — first mechanics integration (2026-12-22)
+- Added `public/scenario-runtime.js` as a separated classic-script runtime, containing 3 standalone scenario definitions: finance, supply/import substitution, and staffing/automation. Each has 5 staged decision rounds, 3 options per round, scenario-specific initial metrics, quantified per-choice impacts, and final thresholds for sustainable crisis resolution.
+- Connected scenario selector's Enter button in root `index.html` to `window.startScenarioRuntime(selected)` and included the external runtime script with a cache-busting version. Updated selector copy so it no longer claims mechanics are not yet active.
+- Runtime wraps current `confirmDecision` and `render`, leaving original campaign path available when scenario runtime is inactive. Scenario campaign uses independent cash, continuity, confidence, crisis-progress, and risk metrics; updates journal and consequence text each decision; final state checks metric thresholds.
+- Staff scenario references real named solutions ABB Robotics, Siemens Industrial Copilot, with separate stated applications and limitations in scenario option text; these are decision candidates, not claimed already installed at factory.
+- Commits: runtime `bbb8a0a2309dcdd70fbbb668951e5c76fff32927`; connect selector `151fcae51baf805c7e0cc576e369294a2d2ee8e3`; selector copy `42cbd760b294076eb00c9beb3c27e764a14af5f0`.
+- Important verification limitation: GitHub Actions Vite build may not syntax-validate this static JS asset. Need inspect deploy run, and next run browser/manual checks; avoid stating fully tested until each scenario selection and decision is tested in browser. Existing legacy 8-turn campaign remains fallback if runtime isn't invoked.
