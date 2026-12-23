@@ -581,6 +581,16 @@ h2,h3{font-weight:700!important}
 .leaderProfileSection h3{font-size:16px!important;margin-bottom:10px!important}
 .leaderProfileSection p{font-size:14px!important;line-height:1.75!important}
 @media(max-width:680px){.leaderProfileDialog{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto auto!important;gap:14px!important;padding:16px!important}.leaderProfileTop{grid-column:1!important;grid-row:2!important;flex-direction:row!important;align-items:center!important}.leaderProfilePhoto{width:136px!important;height:170px!important;flex:0 0 136px!important}.leaderProfileText{grid-column:1!important;grid-row:3!important}.leaderProfileName{font-size:18px!important}}
+
+/* Larger dossier portrait view: emphasize portrait while preserving current image files */
+.leaderProfileDialog{width:min(1120px,97vw)!important;max-height:94vh!important;grid-template-columns:minmax(300px,360px) minmax(0,1fr)!important;column-gap:28px!important;padding:28px!important}
+.leaderProfilePhoto{width:100%!important;height:450px!important;flex-basis:auto!important;object-fit:cover!important;object-position:center 22%!important;border-radius:18px!important;border-width:3px!important;filter:contrast(1.035) saturate(1.025)!important;box-shadow:0 12px 32px #0007!important}
+.leaderProfileText{gap:18px!important;font-size:15px!important;line-height:1.8!important}
+.leaderProfileSection{padding:20px!important;background:linear-gradient(160deg,#1a394d,#122635)!important}
+.leaderProfileSection h3{font-size:17px!important}
+.leaderProfileSection p{font-size:15px!important;line-height:1.8!important}
+.leaderProfileName{font-size:24px!important}
+@media(max-width:680px){.leaderProfileDialog{grid-template-columns:minmax(0,1fr)!important;padding:16px!important}.leaderProfilePhoto{width:150px!important;height:190px!important;flex:0 0 150px!important}.leaderProfileName{font-size:19px!important}}
 </style>
 </head>
 <body><div class="shell">
