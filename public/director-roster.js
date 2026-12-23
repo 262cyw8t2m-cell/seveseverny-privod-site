@@ -68,63 +68,63 @@ export const directorRoster = [
     "scenario": "finance",
     "name": "Мария Громова",
     "gender": "female",
-    "portrait": "director_010.jpg"
+    "portrait": "director_069.jpg"
   },
   {
     "id": "011",
     "scenario": "finance",
     "name": "Артём Крылов",
     "gender": "male",
-    "portrait": "director_011.jpg"
+    "portrait": "director_100.jpg"
   },
   {
     "id": "012",
     "scenario": "finance",
     "name": "Татьяна Белова",
     "gender": "female",
-    "portrait": "director_012.jpg"
+    "portrait": "director_091.jpg"
   },
   {
     "id": "013",
     "scenario": "finance",
     "name": "Михаил Орлов",
     "gender": "male",
-    "portrait": "director_013.jpg"
+    "portrait": "director_034.jpg"
   },
   {
     "id": "014",
     "scenario": "finance",
     "name": "Анна Романова",
     "gender": "female",
-    "portrait": "director_014.jpg"
+    "portrait": "director_017.jpg"
   },
   {
     "id": "015",
     "scenario": "finance",
     "name": "Константин Егоров",
     "gender": "male",
-    "portrait": "director_015.jpg"
+    "portrait": "director_080.jpg"
   },
   {
     "id": "016",
     "scenario": "finance",
     "name": "Юлия Смирнова",
     "gender": "female",
-    "portrait": "director_016.jpg"
+    "portrait": "director_115.jpg"
   },
   {
     "id": "017",
     "scenario": "finance",
     "name": "Роман Павлов",
     "gender": "male",
-    "portrait": "director_017.jpg"
+    "portrait": "director_018.jpg"
   },
   {
     "id": "018",
     "scenario": "finance",
     "name": "Дарья Никитина",
     "gender": "female",
-    "portrait": "director_018.jpg"
+    "portrait": "director_119.jpg"
   },
   {
     "id": "019",
@@ -194,49 +194,49 @@ export const directorRoster = [
     "scenario": "finance",
     "name": "Ксения Захарова",
     "gender": "female",
-    "portrait": "director_028.jpg"
+    "portrait": "director_121.jpg"
   },
   {
     "id": "029",
     "scenario": "finance",
     "name": "Руслан Новиков",
     "gender": "male",
-    "portrait": "director_029.jpg"
+    "portrait": "director_010.jpg"
   },
   {
     "id": "030",
     "scenario": "finance",
     "name": "Людмила Павлова",
     "gender": "female",
-    "portrait": "director_030.jpg"
+    "portrait": "director_109.jpg"
   },
   {
     "id": "031",
     "scenario": "finance",
     "name": "Фёдор Белов",
     "gender": "male",
-    "portrait": "director_031.jpg"
+    "portrait": "director_058.jpg"
   },
   {
     "id": "032",
     "scenario": "finance",
     "name": "Полина Сергеева",
     "gender": "female",
-    "portrait": "director_032.jpg"
+    "portrait": "director_013.jpg"
   },
   {
     "id": "033",
     "scenario": "finance",
     "name": "Вадим Жуков",
     "gender": "male",
-    "portrait": "director_033.jpg"
+    "portrait": "director_014.jpg"
   },
   {
     "id": "034",
     "scenario": "finance",
     "name": "Марина Котова",
     "gender": "female",
-    "portrait": "director_034.jpg"
+    "portrait": "director_029.jpg"
   },
   {
     "id": "035",
@@ -320,35 +320,35 @@ export const directorRoster = [
     "scenario": "supply",
     "name": "Валерия Борисова",
     "gender": "female",
-    "portrait": "director_046.jpg"
+    "portrait": "director_081.jpg"
   },
   {
     "id": "047",
     "scenario": "supply",
     "name": "Ярослав Данилов",
     "gender": "male",
-    "portrait": "director_047.jpg"
+    "portrait": "director_070.jpg"
   },
   {
     "id": "048",
     "scenario": "supply",
     "name": "Евгения Лукина",
     "gender": "female",
-    "portrait": "director_048.jpg"
+    "portrait": "director_101.jpg"
   },
   {
     "id": "049",
     "scenario": "supply",
     "name": "Станислав Баранов",
     "gender": "male",
-    "portrait": "director_049.jpg"
+    "portrait": "director_108.jpg"
   },
   {
     "id": "050",
     "scenario": "supply",
     "name": "Маргарита Осипова",
     "gender": "female",
-    "portrait": "director_050.jpg"
+    "portrait": "director_103.jpg"
   },
   {
     "id": "051",
@@ -404,35 +404,35 @@ export const directorRoster = [
     "scenario": "supply",
     "name": "Лилия Тихонова",
     "gender": "female",
-    "portrait": "director_058.jpg"
+    "portrait": "director_061.jpg"
   },
   {
     "id": "059",
     "scenario": "supply",
     "name": "Игорь Филиппов",
     "gender": "male",
-    "portrait": "director_059.jpg"
+    "portrait": "director_060.jpg"
   },
   {
     "id": "060",
     "scenario": "supply",
     "name": "Софья Крылова",
     "gender": "female",
-    "portrait": "director_060.jpg"
+    "portrait": "director_095.jpg"
   },
   {
     "id": "061",
     "scenario": "supply",
     "name": "Матвей Волков",
     "gender": "male",
-    "portrait": "director_061.jpg"
+    "portrait": "director_062.jpg"
   },
   {
     "id": "062",
     "scenario": "supply",
     "name": "Елена Зайцева",
     "gender": "female",
-    "portrait": "director_062.jpg"
+    "portrait": "director_047.jpg"
   },
   {
     "id": "063",
@@ -474,35 +474,35 @@ export const directorRoster = [
     "scenario": "supply",
     "name": "Надежда Орлова",
     "gender": "female",
-    "portrait": "director_068.jpg"
+    "portrait": "director_071.jpg"
   },
   {
     "id": "069",
     "scenario": "supply",
     "name": "Марат Никитин",
     "gender": "male",
-    "portrait": "director_069.jpg"
+    "portrait": "director_012.jpg"
   },
   {
     "id": "070",
     "scenario": "supply",
     "name": "Татьяна Гусева",
     "gender": "female",
-    "portrait": "director_070.jpg"
+    "portrait": "director_093.jpg"
   },
   {
     "id": "071",
     "scenario": "supply",
     "name": "Данила Комаров",
     "gender": "male",
-    "portrait": "director_071.jpg"
+    "portrait": "director_082.jpg"
   },
   {
     "id": "072",
     "scenario": "supply",
     "name": "Ирина Котова",
     "gender": "female",
-    "portrait": "director_072.jpg"
+    "portrait": "director_120.jpg"
   },
   {
     "id": "073",
@@ -558,35 +558,35 @@ export const directorRoster = [
     "scenario": "staff",
     "name": "Олеся Соколова",
     "gender": "female",
-    "portrait": "director_080.jpg"
+    "portrait": "director_110.jpg"
   },
   {
     "id": "081",
     "scenario": "staff",
     "name": "Иван Фролов",
     "gender": "male",
-    "portrait": "director_081.jpg"
+    "portrait": "director_084.jpg"
   },
   {
     "id": "082",
     "scenario": "staff",
     "name": "Арина Николаева",
     "gender": "female",
-    "portrait": "director_082.jpg"
+    "portrait": "director_033.jpg"
   },
   {
     "id": "083",
     "scenario": "staff",
     "name": "Семён Павлов",
     "gender": "male",
-    "portrait": "director_083.jpg"
+    "portrait": "director_092.jpg"
   },
   {
     "id": "084",
     "scenario": "staff",
     "name": "Наталья Жукова",
     "gender": "female",
-    "portrait": "director_084.jpg"
+    "portrait": "director_111.jpg"
   },
   {
     "id": "085",
@@ -628,133 +628,133 @@ export const directorRoster = [
     "scenario": "staff",
     "name": "Татьяна Орлова",
     "gender": "female",
-    "portrait": "director_090.jpg"
+    "portrait": "director_117.jpg"
   },
   {
     "id": "091",
     "scenario": "staff",
     "name": "Вячеслав Белов",
     "gender": "male",
-    "portrait": "director_091.jpg"
+    "portrait": "director_032.jpg"
   },
   {
     "id": "092",
     "scenario": "staff",
     "name": "Алина Романова",
     "gender": "female",
-    "portrait": "director_092.jpg"
+    "portrait": "director_031.jpg"
   },
   {
     "id": "093",
     "scenario": "staff",
     "name": "Денис Сидоров",
     "gender": "male",
-    "portrait": "director_093.jpg"
+    "portrait": "director_104.jpg"
   },
   {
     "id": "094",
     "scenario": "staff",
     "name": "Мария Капустина",
     "gender": "female",
-    "portrait": "director_094.jpg"
+    "portrait": "director_107.jpg"
   },
   {
     "id": "095",
     "scenario": "staff",
     "name": "Рустам Волков",
     "gender": "male",
-    "portrait": "director_095.jpg"
+    "portrait": "director_028.jpg"
   },
   {
     "id": "096",
     "scenario": "staff",
     "name": "Екатерина Федорова",
     "gender": "female",
-    "portrait": "director_096.jpg"
+    "portrait": "director_059.jpg"
   },
   {
     "id": "097",
     "scenario": "staff",
     "name": "Богдан Сергеев",
     "gender": "male",
-    "portrait": "director_097.jpg"
+    "portrait": "director_016.jpg"
   },
   {
     "id": "098",
     "scenario": "staff",
     "name": "Светлана Андреева",
     "gender": "female",
-    "portrait": "director_098.jpg"
+    "portrait": "director_049.jpg"
   },
   {
     "id": "099",
     "scenario": "staff",
     "name": "Павел Тихонов",
     "gender": "male",
-    "portrait": "director_099.jpg"
+    "portrait": "director_030.jpg"
   },
   {
     "id": "100",
     "scenario": "staff",
     "name": "Ирина Сафонова",
     "gender": "female",
-    "portrait": "director_100.jpg"
+    "portrait": "director_122.jpg"
   },
   {
     "id": "101",
     "scenario": "staff",
     "name": "Виталий Крылов",
     "gender": "male",
-    "portrait": "director_101.jpg"
+    "portrait": "director_098.jpg"
   },
   {
     "id": "102",
     "scenario": "staff",
     "name": "Дарья Михайлова",
     "gender": "female",
-    "portrait": "director_102.jpg"
+    "portrait": "director_099.jpg"
   },
   {
     "id": "103",
     "scenario": "staff",
     "name": "Артём Захаров",
     "gender": "male",
-    "portrait": "director_103.jpg"
+    "portrait": "director_048.jpg"
   },
   {
     "id": "104",
     "scenario": "staff",
     "name": "Ольга Данилова",
     "gender": "female",
-    "portrait": "director_104.jpg"
+    "portrait": "director_015.jpg"
   },
   {
     "id": "105",
     "scenario": "staff",
     "name": "Никита Комаров",
     "gender": "male",
-    "portrait": "director_105.jpg"
+    "portrait": "director_102.jpg"
   },
   {
     "id": "106",
     "scenario": "staff",
     "name": "Вера Чернова",
     "gender": "female",
-    "portrait": "director_106.jpg"
+    "portrait": "director_083.jpg"
   },
   {
     "id": "107",
     "scenario": "staff",
     "name": "Лев Макаров",
     "gender": "male",
-    "portrait": "director_107.jpg"
+    "portrait": "director_096.jpg"
   },
   {
     "id": "108",
     "scenario": "staff",
     "name": "Анна Киселёва",
     "gender": "female",
-    "portrait": "director_108.jpg"
+    "portrait": "director_113.jpg"
   }
 ];
 export const directorByName = new Map(directorRoster.map(entry => [entry.name, entry]));
