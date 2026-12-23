@@ -705,7 +705,7 @@ const candidatePool=[
 ["Александр Белов","Дарья Николаева","Пётр Киселёв","Алина Жукова","Владислав Павлов"]
 ];
 const candidateGenderRows=[["male","male","male","male","male"],["female","male","female","male","female"],["female","male","female","male","female"],["male","female","male","female","male"],["male","female","male","female","male"],["male","female","male","female","male"]];
-function candidateGender(index,j){return inferGenderByName((candidatePool[index]||[])[j]||"");}
+function candidateGender(index,j){const pinned=(candidateGenderRows[index]||[])[j];if(pinned==="female"||pinned==="male")return pinned;const name=(candidatePool[index]||[])[j]||"";const exact=directorRosterMap[name];if(exact)return exact.gender;return inferGenderByName(name);}
 function candidatePortrait(index,j){
  const crisisPhotos=window.scenarioCandidatePortraits&&window.scenarioCandidatePortraits[index];
  if(crisisPhotos&&crisisPhotos[j])return crisisPhotos[j];
