@@ -903,7 +903,7 @@ function addBoardGreeting(i){
  const d=document.createElement("div");d.className="msg";
  d.innerHTML='<span class="by"></span><span class="body"></span>';
  d.querySelector(".by").textContent=l.name;
- d.querySelector(".body").textContent="Готов обсудить вопросы по направлению «"+l.role+"». "+l.line;
+ d.querySelector(".body").textContent=(l.gender==="female"?"Готова":"Готов")+" обсудить вопросы по направлению «"+l.role+"». "+l.line;
  box.appendChild(d);
 }
 function selectDirector(index){
@@ -919,7 +919,7 @@ function startGroupMeeting(){
  document.getElementById("meetingTitle").textContent="Общее совещание · сообщение всем шести руководителям";
  document.getElementById("boardChatInput").placeholder="Обращение ко всем руководителям...";
  const box=document.getElementById("boardChat");box.innerHTML="";
- leaders.forEach((l,i)=>{const d=document.createElement("div");d.className="msg";d.innerHTML='<span class="by"></span><span class="body"></span>';d.querySelector(".by").textContent=l.name;d.querySelector(".body").textContent="Подключился к общему совещанию. "+l.line;box.appendChild(d);});
+ leaders.forEach((l,i)=>{const d=document.createElement("div");d.className="msg";d.innerHTML='<span class="by"></span><span class="body"></span>';d.querySelector(".by").textContent=l.name;d.querySelector(".body").textContent=(l.gender==="female"?"Подключилась":"Подключился")+" к общему совещанию. "+l.line;box.appendChild(d);});
 }
 function sendBoardMessage(){
  let input=document.getElementById("boardChatInput"),m=input.value.trim();if(!m)return;
