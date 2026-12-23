@@ -568,6 +568,19 @@ h2,h3{font-weight:700!important}
 
 /* Board team reserve panel */
 .teamReserve{margin:14px 0;padding:13px;border:1px solid #29465b;border-radius:10px;background:#0b1a26}.reserveHead{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px}.reserveHead span{font-size:11px;color:var(--muted)}.reserveGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.reserveRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,170px) auto;gap:8px;align-items:center;padding:9px;border:1px solid #20394b;border-radius:8px;background:#102231}.reserveRole small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.reserveRow select{min-width:0;background:#0b1722;color:#dcebf5;border:1px solid #35536a;border-radius:6px;padding:7px;font:inherit;font-size:12px}.reserveRow button{padding:7px 10px;font-size:12px}@media(max-width:850px){.reserveGrid{grid-template-columns:1fr}.reserveRow{grid-template-columns:minmax(0,1fr) minmax(100px,150px) auto}}
+
+/* Expanded director dossier: larger original portrait, no image replacement */
+.leaderProfileDialog{width:min(980px,96vw)!important;max-height:92vh!important;display:grid!important;grid-template-columns:minmax(230px,280px) minmax(0,1fr)!important;grid-template-rows:auto 1fr!important;column-gap:24px!important;align-items:start!important;padding:26px!important}
+.leaderProfileClose{grid-column:1/-1!important;justify-self:end!important;float:none!important;margin:0 0 12px!important}
+.leaderProfileTop{grid-column:1!important;grid-row:2!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:14px!important;padding:0!important;border:0!important}
+.leaderProfilePhoto{width:100%!important;height:330px!important;flex-basis:auto!important;object-fit:cover!important;object-position:center 25%!important;border-radius:16px!important;border:2px solid #6b9ab5!important;box-shadow:0 10px 28px #0006!important;image-rendering:auto!important}
+.leaderProfileName{font-size:22px!important;line-height:1.35!important;font-weight:800!important}
+.leaderProfileRole{font-size:13px!important;line-height:1.5!important}
+.leaderProfileText{grid-column:2!important;grid-row:2!important;display:grid!important;grid-template-columns:1fr!important;gap:14px!important;margin:0!important;align-self:stretch!important;font-size:14px!important;line-height:1.75!important}
+.leaderProfileSection{padding:18px!important;border-radius:14px!important}
+.leaderProfileSection h3{font-size:16px!important;margin-bottom:10px!important}
+.leaderProfileSection p{font-size:14px!important;line-height:1.75!important}
+@media(max-width:680px){.leaderProfileDialog{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto auto!important;gap:14px!important;padding:16px!important}.leaderProfileTop{grid-column:1!important;grid-row:2!important;flex-direction:row!important;align-items:center!important}.leaderProfilePhoto{width:136px!important;height:170px!important;flex:0 0 136px!important}.leaderProfileText{grid-column:1!important;grid-row:3!important}.leaderProfileName{font-size:18px!important}}
 </style>
 </head>
 <body><div class="shell">
