@@ -145,7 +145,7 @@ export const directorRoster = [
     "scenario": "finance",
     "name": "Борис Семёнов",
     "gender": "male",
-    "portrait": "director_021.jpg"
+    "portrait": "portrait_032.png"
   },
   {
     "id": "022",
@@ -159,7 +159,7 @@ export const directorRoster = [
     "scenario": "finance",
     "name": "Георгий Титов",
     "gender": "male",
-    "portrait": "director_023.jpg"
+    "portrait": "portrait_033.png"
   },
   {
     "id": "024",
@@ -173,7 +173,7 @@ export const directorRoster = [
     "scenario": "finance",
     "name": "Максим Соколов",
     "gender": "male",
-    "portrait": "director_025.jpg"
+    "portrait": "portrait_034.png"
   },
   {
     "id": "026",
