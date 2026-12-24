@@ -1101,6 +1101,25 @@ setTimeout(()=>showWelcomeScreen(),250);
 .dndConfirmCancel{background:#152735;border:1px solid #426176;color:#dbe7ef}
 .dndConfirmAccept{background:linear-gradient(135deg,#713b34,#4a2528);border:1px solid #bc7963;color:#ffebe3}
 @media(max-width:700px){.dndDossierFrame{grid-template-columns:1fr!important;grid-template-rows:auto auto!important;overflow:auto!important;padding:15px!important}.dndCharacterPortraitPanel{grid-column:1!important;grid-row:2!important}.dndCharacterPortraitPanel .leaderProfilePhoto{height:250px!important}.dndDossierText{grid-column:1!important;grid-row:3!important}.dndFireBtn{grid-column:1!important}.dndConfirmCard{padding:20px}}
+
+/* Readable character dossier layout: one full-width text section per row, traits side by side */
+.dndDossierFrame{grid-template-columns:minmax(290px,34%) minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important;align-items:start!important}
+.dndCharacterPortraitPanel{align-self:start!important;position:sticky!important;top:8px!important}
+.dndDossierText{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-content:start!important;align-items:stretch!important;gap:14px!important;overflow-y:auto!important;max-height:calc(92vh - 105px)!important}
+.dndDossierText .dndWorkCard,.dndDossierText .dndPersonalCard{grid-column:1/-1!important;width:100%!important;min-width:0!important}
+.dndDossierText .dndTraitCard{grid-column:span 1!important;width:100%!important;min-width:0!important}
+.dndDossierText .dndDossierSection{padding:18px!important;margin:0!important}
+.dndDossierText .dndDossierSection h3{font-size:13px!important;line-height:1.4!important;margin:0 0 12px!important}
+.dndDossierText .dndDossierSection p{font-size:14px!important;line-height:1.75!important;overflow-wrap:anywhere!important}
+.dndStrengthCard{border-color:#477b68!important;background:linear-gradient(145deg,#193a32,#132a26)!important}
+.dndStrengthCard h3{color:#9ed8b8!important}
+.dndWeaknessCard{border-color:#8b5e52!important;background:linear-gradient(145deg,#3b2b2b,#251d21)!important}
+.dndWeaknessCard h3{color:#e2a99a!important}
+.dndFireBtn{position:relative!important;z-index:5!important;pointer-events:auto!important;cursor:pointer!important;grid-column:1/-1!important;justify-self:center!important;margin-top:8px!important}
+.dndConfirmOverlay{z-index:20000!important;pointer-events:auto!important}
+.dndConfirmCard{position:relative;z-index:20001}
+.dndConfirmButtons button{cursor:pointer!important;pointer-events:auto!important}
+@media(max-width:760px){.dndDossierFrame{grid-template-columns:1fr!important;grid-template-rows:auto auto!important}.dndCharacterPortraitPanel{position:static!important;grid-column:1!important;grid-row:2!important}.dndDossierText{grid-column:1!important;grid-row:3!important;grid-template-columns:1fr!important;max-height:none!important}.dndDossierText .dndTraitCard{grid-column:1/-1!important}}
 </style>
 <script>
 (function(){
@@ -1116,6 +1135,9 @@ setTimeout(()=>showWelcomeScreen(),250);
    if(!dialog||!text)return;
    dialog.classList.add("dndDossierFrame");text.classList.add("dndDossierText");
    text.querySelectorAll(".leaderProfileSection").forEach(s=>s.classList.add("dndDossierSection"));
+   const sections=[...text.querySelectorAll(".leaderProfileSection")];sections.forEach(s=>{const heading=(s.querySelector("h3")?.textContent||"").toLowerCase();if(heading.includes("рабоч"))s.classList.add("dndWorkCard");if(heading.includes("лич"))s.classList.add("dndPersonalCard");});
+   const workText=String(l.character||l.line||"");const traitMatch=workText.match(/Сильная сторона\s*[—–-]\s*([^;.!]+)[;.]?\s*(?:риск|слабая сторона)\s*[—–-]\s*([^.!]+)[.!]?/i);
+   if(traitMatch&&!text.querySelector(".dndStrengthCard")){const base=workText.replace(traitMatch[0],"").replace(/\s{2,}/g," ").trim();const workSection=text.querySelector(".dndWorkCard p");if(workSection&&base)workSection.textContent=base;const makeTrait=(cls,title,body)=>{const box=document.createElement("section");box.className="leaderProfileSection dndDossierSection dndTraitCard "+cls;const h=document.createElement("h3");h.textContent=title;const p=document.createElement("p");p.textContent=body.trim();box.append(h,p);text.appendChild(box);};makeTrait("dndStrengthCard","Сильные стороны",traitMatch[1]);makeTrait("dndWeaknessCard","Слабые стороны и риски",traitMatch[2]);}
    const top=document.querySelector("#leaderProfileModal .leaderProfileTop");
    if(top){top.classList.add("dndCharacterPortraitPanel");let stamp=top.querySelector(".dndCharacterStamp");if(!stamp){stamp=document.createElement("div");stamp.className="dndCharacterStamp";stamp.textContent="ДОСЬЕ РУКОВОДИТЕЛЯ";top.appendChild(stamp);}let stats=top.querySelector(".dndCharacterStats");if(!stats){stats=document.createElement("div");stats.className="dndCharacterStats";stats.innerHTML="<span><b>РОЛЬ</b>"+escapeHtml(l.role)+"</span><span><b>СТАТУС</b>"+(hireProgress?"НАЗНАЧЕН":"В ШТАТЕ")+"</span><span><b>ПРОФИЛЬ</b>"+(hireProgress?"АДАПТАЦИЯ":"ОЦЕНЕН")+"</span>";top.appendChild(stats);}}
    if(hireProgress&&Math.max(0,game.turn-hireProgress.turn)===0&&!hireProgress.personalRevealed){const personal=l.personal||"";if(personal){const partial=personal.split(/(?<=[.!?])\\s+/).slice(0,2).join(" ");if(partial){const box=document.createElement("section");box.className="leaderProfileSection dndDossierSection dndPersonalPartial";box.innerHTML="<h3>Личное · первые наблюдения</h3><p></p>";box.querySelector("p").textContent=partial;text.appendChild(box);}}}
@@ -1144,7 +1166,7 @@ setTimeout(()=>showWelcomeScreen(),250);
    const l=leaders[index];if(!l)return;
    let modal=document.getElementById("dndDismissConfirm");if(modal)modal.remove();
    modal=document.createElement("div");modal.id="dndDismissConfirm";modal.className="dndConfirmOverlay";
-   modal.innerHTML="<div class=\\\"dndConfirmCard\\\" role=\\\"dialog\\\" aria-modal=\\\"true\\\"><div class=\\\"dndConfirmIcon\\\">!</div><div class=\\\"dndConfirmEyebrow\\\">КАДРОВОЕ РЕШЕНИЕ</div><h2>Уволить руководителя?</h2><p></p><div class=\\\"dndConfirmMeta\\\">После подтверждения начнётся подбор трёх кандидатов на эту должность.</div><div class=\\\"dndConfirmButtons\\\"><button type=\\\"button\\\" class=\\\"dndConfirmCancel\\\">Отмена</button><button type=\\\"button\\\" class=\\\"dndConfirmAccept\\\">Подтвердить увольнение</button></div></div>";
+   modal.innerHTML=`<div class="dndConfirmCard" role="dialog" aria-modal="true"><div class="dndConfirmIcon">!</div><div class="dndConfirmEyebrow">КАДРОВОЕ РЕШЕНИЕ</div><h2>Уволить руководителя?</h2><p></p><div class="dndConfirmMeta">После подтверждения начнётся подбор трёх кандидатов на эту должность.</div><div class="dndConfirmButtons"><button type="button" class="dndConfirmCancel">Отмена</button><button type="button" class="dndConfirmAccept">Подтвердить увольнение</button></div></div>`;
    modal.querySelector("p").textContent="Вы действительно хотите освободить должность "+l.role+" — "+l.name+"?";
    modal.querySelector(".dndConfirmCancel").onclick=()=>modal.remove();
    modal.querySelector(".dndConfirmAccept").onclick=()=>{modal.remove();proceedDismissal(index);};
