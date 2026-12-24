@@ -1120,6 +1120,21 @@ setTimeout(()=>showWelcomeScreen(),250);
 .dndConfirmCard{position:relative;z-index:20001}
 .dndConfirmButtons button{cursor:pointer!important;pointer-events:auto!important}
 @media(max-width:760px){.dndDossierFrame{grid-template-columns:1fr!important;grid-template-rows:auto auto!important}.dndCharacterPortraitPanel{position:static!important;grid-column:1!important;grid-row:2!important}.dndDossierText{grid-column:1!important;grid-row:3!important;grid-template-columns:1fr!important;max-height:none!important}.dndDossierText .dndTraitCard{grid-column:1/-1!important}}
+/* Full-window candidate selection mode */
+.dndDossierFrame.dndCandidatesMode{position:fixed!important;inset:2vh 2vw!important;width:96vw!important;height:96vh!important;max-height:96vh!important;display:flex!important;flex-direction:column!important;gap:12px!important;padding:24px!important;overflow:auto!important}
+.dndCandidatesMode .leaderProfileClose{order:0!important;align-self:flex-end!important;flex:0 0 auto!important}
+.dndCandidatesMode .dndRecruitment{order:1!important;display:flex!important;flex-direction:column!important;flex:1 1 auto!important;min-height:0!important;width:100%!important;box-sizing:border-box!important;margin:0!important;padding:24px!important;overflow:auto!important;background:linear-gradient(145deg,#132735,#0a1721)!important;border:1px solid #8a6e42!important;border-radius:16px!important}
+.dndCandidatesMode .dndRecruitment h3{font-size:24px!important;color:#e5c88f!important;margin-bottom:12px!important}
+.dndCandidatesMode .dndRecruitment .subcopy{font-size:14px!important;line-height:1.6!important}
+.dndCandidatesMode .dndCandidates{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:18px!important;flex:1 1 auto!important}
+.dndCandidatesMode .dndCandidate{padding:16px!important;gap:12px!important}
+.dndCandidatesMode .dndCandidate img{height:min(38vh,330px)!important}
+.dndCandidatesMode .dndCandidate .candidateName{font-size:18px!important}
+.dndCandidatesMode .dndCandidate .candidateRole{font-size:12px!important}
+.dndCandidatesMode .dndCandidate .candidateWork{font-size:14px!important;line-height:1.65!important}
+.dndCandidatesMode .dndHireActions{margin-top:18px!important;padding-top:14px!important;border-top:1px solid #8a6e4244!important}
+.dndCandidatesMode .dndHireActions .primary{padding:13px 22px!important;font-size:15px!important}
+@media(max-width:760px){.dndDossierFrame.dndCandidatesMode{inset:1vh 1vw!important;width:98vw!important;height:98vh!important;padding:12px!important}.dndCandidatesMode .dndCandidates{grid-template-columns:1fr!important}.dndCandidatesMode .dndCandidate{display:grid!important;grid-template-columns:110px minmax(0,1fr)!important}.dndCandidatesMode .dndCandidate img{height:140px!important;width:110px!important;grid-row:span 3!important}}
 </style>
 <script>
 (function(){
@@ -1128,7 +1143,7 @@ setTimeout(()=>showWelcomeScreen(),250);
  window.toggleLeaderProfile=function(index,event){
    if(event)event.stopPropagation();
    const l=leaders[index];if(!l)return;
-   const hireProgress=replacementHireTurn[index];if(hireProgress){const elapsed=Math.max(0,game.turn-hireProgress.turn);hireProgress.workRevealed=true;if(elapsed>=1)hireProgress.personalRevealed=true;}
+   const hireProgress=replacementHireTurn[index];let elapsed=Infinity;if(hireProgress){elapsed=Math.max(0,game.turn-hireProgress.turn);hireProgress.workRevealed=true;hireProgress.personalRevealed=elapsed>=2;}
    originalToggleProfile(index,event);
    const dialog=document.querySelector("#leaderProfileModal .leaderProfileDialog");
    const text=document.getElementById("leaderProfileText");
@@ -1140,15 +1155,18 @@ setTimeout(()=>showWelcomeScreen(),250);
    if(traitMatch&&!text.querySelector(".dndStrengthCard")){const base=workText.replace(traitMatch[0],"").replace(/\s{2,}/g," ").trim();const workSection=text.querySelector(".dndWorkCard p");if(workSection&&base)workSection.textContent=base;const makeTrait=(cls,title,body)=>{const box=document.createElement("section");box.className="leaderProfileSection dndDossierSection dndTraitCard "+cls;const h=document.createElement("h3");h.textContent=title;const p=document.createElement("p");p.textContent=body.trim();box.append(h,p);text.appendChild(box);};makeTrait("dndStrengthCard","Сильные стороны",traitMatch[1]);makeTrait("dndWeaknessCard","Слабые стороны и риски",traitMatch[2]);}
    const top=document.querySelector("#leaderProfileModal .leaderProfileTop");
    if(top){top.classList.add("dndCharacterPortraitPanel");let stamp=top.querySelector(".dndCharacterStamp");if(!stamp){stamp=document.createElement("div");stamp.className="dndCharacterStamp";stamp.textContent="ДОСЬЕ РУКОВОДИТЕЛЯ";top.appendChild(stamp);}let stats=top.querySelector(".dndCharacterStats");if(!stats){stats=document.createElement("div");stats.className="dndCharacterStats";stats.innerHTML="<span><b>РОЛЬ</b>"+escapeHtml(l.role)+"</span><span><b>СТАТУС</b>"+(hireProgress?"НАЗНАЧЕН":"В ШТАТЕ")+"</span><span><b>ПРОФИЛЬ</b>"+(hireProgress?"АДАПТАЦИЯ":"ОЦЕНЕН")+"</span>";top.appendChild(stats);}}
-   if(hireProgress&&Math.max(0,game.turn-hireProgress.turn)===0&&!hireProgress.personalRevealed){const personal=l.personal||"";if(personal){const partial=personal.split(/(?<=[.!?])\\s+/).slice(0,2).join(" ");if(partial){const box=document.createElement("section");box.className="leaderProfileSection dndDossierSection dndPersonalPartial";box.innerHTML="<h3>Личное · первые наблюдения</h3><p></p>";box.querySelector("p").textContent=partial;text.appendChild(box);}}}
+   if(hireProgress&&elapsed===1&&!hireProgress.personalRevealed){const personal=l.personal||"";if(personal){const sentences=personal.split(/(?<=[.!?])\\s+/);const partial=sentences.slice(0,Math.max(1,Math.ceil(sentences.length/2))).join(" ");if(partial){const box=document.createElement("section");box.className="leaderProfileSection dndDossierSection dndPersonalPartial dndPersonalCard";box.innerHTML="<h3>Личное · первые наблюдения</h3><p></p>";box.querySelector("p").textContent=partial;text.appendChild(box);}}}
    let fire=text.querySelector(".dndFireBtn");
    if(!fire){fire=document.createElement("button");fire.type="button";fire.className="dndFireBtn";fire.textContent="Уволить руководителя";fire.onclick=()=>beginDismissal(index);text.appendChild(fire);}
    let recruitment=text.querySelector(".dndRecruitment");if(recruitment)recruitment.remove();
  };
  window.renderCandidates=function(){const old=document.getElementById("teamReserve");if(old)old.remove();};
  function ensureRecruitment(index){
-   const text=document.getElementById("leaderProfileText");if(!text)return null;
-   let area=text.querySelector(".dndRecruitment");if(!area){area=document.createElement("div");area.className="dndRecruitment";area.id="dndRecruitment"+index;text.appendChild(area);}
+   const dialog=document.querySelector("#leaderProfileModal .leaderProfileDialog");if(!dialog)return null;
+   const text=document.getElementById("leaderProfileText");if(text)text.hidden=true;
+   const top=document.querySelector("#leaderProfileModal .leaderProfileTop");if(top)top.hidden=true;
+   dialog.classList.add("dndCandidatesMode");
+   let area=dialog.querySelector(".dndRecruitment");if(!area){area=document.createElement("div");area.className="dndRecruitment";area.id="dndRecruitment"+index;dialog.appendChild(area);}
    return area;
  }
  function beginDismissal(index){
