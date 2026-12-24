@@ -1143,6 +1143,30 @@ setTimeout(()=>showWelcomeScreen(),250);
 #leaderProfileModal .dndCandidatesMode .dndCandidate{min-height:0!important}
 #leaderProfileModal .dndCandidatesMode .dndCandidate .candidateWork{font-size:clamp(12px,0.9vw,14px)!important;line-height:1.55!important}
 #leaderProfileModal .dndCandidatesMode .dndHireActions{flex:0 0 auto!important}
+/* Dossier: real character-card composition; keep dismissal action visible */
+#leaderProfileModal .leaderProfileDialog.dndDossierFrame{width:min(1280px,96vw)!important;max-height:92vh!important;overflow:auto!important;display:grid!important;grid-template-columns:minmax(250px,32%) minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important;grid-template-areas:"close close" "portrait details"!important;gap:18px!important;padding:24px!important;align-items:start!important}
+#leaderProfileModal .dndDossierFrame>.leaderProfileClose{grid-area:close!important;justify-self:end!important;float:none!important;position:relative!important;z-index:5!important}
+#leaderProfileModal .dndDossierFrame>.leaderProfileTop{grid-area:portrait!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:12px!important;padding:14px!important;border:1px solid #8a7047!important;border-radius:16px!important;background:linear-gradient(160deg,#1b2e3b,#101c27)!important;min-width:0!important}
+#leaderProfileModal .dndDossierFrame .leaderProfilePhoto{width:100%!important;height:clamp(280px,44vh,480px)!important;flex:0 0 auto!important;object-fit:cover!important;object-position:center 20%!important;border:2px solid #b69a67!important;border-radius:12px!important}
+#leaderProfileModal .dndDossierFrame .leaderProfileName{font-size:clamp(22px,2vw,30px)!important;color:#f0d7a4!important}
+#leaderProfileModal .dndDossierFrame .leaderProfileRole{font-size:14px!important;color:#c4d1da!important}
+#leaderProfileModal .dndDossierFrame .dndCharacterStamp{border-top:1px solid #8a7047!important;border-bottom:1px solid #8a7047!important;color:#d9bd83!important;padding:8px 0!important;text-align:center!important;font-size:11px!important;letter-spacing:.14em!important}
+#leaderProfileModal .dndDossierFrame .dndCharacterStats{display:grid!important;gap:7px!important}
+#leaderProfileModal .dndDossierFrame .dndCharacterStats span{display:flex!important;justify-content:space-between!important;gap:8px!important;padding:9px!important;border:1px solid #344a59!important;border-radius:8px!important;background:#0d1923!important;font-size:11px!important;color:#d8e1e8!important}
+#leaderProfileModal .dndDossierFrame .dndCharacterStats b{color:#c6a978!important;font-size:10px!important;letter-spacing:.08em!important}
+#leaderProfileModal .dndDossierFrame>.dndDossierText{grid-area:details!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-areas:"work work" "strength weakness" "personal personal" "fire fire"!important;align-content:start!important;gap:12px!important;margin:0!important;min-width:0!important;overflow:visible!important}
+#leaderProfileModal .dndDossierFrame .dndWorkCard{grid-area:work!important}
+#leaderProfileModal .dndDossierFrame .dndStrengthCard{grid-area:strength!important}
+#leaderProfileModal .dndDossierFrame .dndWeaknessCard{grid-area:weakness!important}
+#leaderProfileModal .dndDossierFrame .dndPersonalCard{grid-area:personal!important}
+#leaderProfileModal .dndDossierFrame .dndDossierSection{margin:0!important;padding:16px!important;background:linear-gradient(145deg,#172b38,#0e1b25)!important;border:1px solid #786544!important;border-radius:12px!important;min-width:0!important}
+#leaderProfileModal .dndDossierFrame .dndDossierSection h3{font-size:13px!important;letter-spacing:.1em!important;color:#d8bd86!important}
+#leaderProfileModal .dndDossierFrame .dndDossierSection p{font-size:14px!important;line-height:1.75!important;color:#e0e6ea!important;overflow-wrap:anywhere!important}
+#leaderProfileModal .dndDossierFrame .dndStrengthCard{background:linear-gradient(145deg,#18352e,#10231f)!important;border-color:#4c8069!important}
+#leaderProfileModal .dndDossierFrame .dndWeaknessCard{background:linear-gradient(145deg,#38272a,#24191d)!important;border-color:#8c555c!important}
+#leaderProfileModal .dndDossierFrame .dndFireBtn{grid-area:fire!important;display:block!important;visibility:visible!important;opacity:1!important;justify-self:center!important;align-self:start!important;position:relative!important;z-index:6!important;margin:4px 0 0!important;padding:14px 28px!important;border-radius:10px!important;cursor:pointer!important;font-size:15px!important;min-width:220px!important}
+#leaderProfileModal .dndDossierFrame .dndFireBtn:disabled{opacity:.55!important}
+@media(max-width:800px){#leaderProfileModal .leaderProfileDialog.dndDossierFrame{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"close" "portrait" "details"!important;max-height:94vh!important;padding:14px!important}#leaderProfileModal .dndDossierFrame .leaderProfilePhoto{height:260px!important}#leaderProfileModal .dndDossierFrame>.dndDossierText{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"work" "strength" "weakness" "personal" "fire"!important}}
 </style>
 <script>
 (function(){
