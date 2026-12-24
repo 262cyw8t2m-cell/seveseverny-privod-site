@@ -859,7 +859,7 @@ document.getElementById("impactCopy").textContent=scene+"\n\n"+impact+outcome;
 document.getElementById("turnImpact").style.display="flex";
 showStoryToast(`РАУНД ${turnLabel} · ${st.name}`,scene+"\n\n"+impact+outcome);
 game.orderShip=distributeShip(game.shipped);
-game.turn++;game.selected=null;game.opsUsed=false;game.opsNote="";
+game.turn++;Object.keys(replacementHireTurn).forEach(k=>{const p=replacementHireTurn[k];if(game.turn-p.turn>=1)p.workRevealed=true;if(game.turn-p.turn>=2)p.personalRevealed=true;});game.selected=null;game.opsUsed=false;game.opsNote="";
 if(game.turn>=8){game.done=true;effectFinal()}
 render();pulseTurnEffects();document.getElementById("forecast").style.display="none";switchView(game.done?"journal":"decision");
 }
