@@ -115,7 +115,18 @@
   document.getElementById("impactCopy").textContent=opt[2]+"\n\n"+impact;
   document.getElementById("turnImpact").style.display="flex";
   showStoryToast("ЭТАП "+(game.turn+1)+" · "+st.name,opt[2]+"\n\n"+impact);
-  game.turn++;game.selected=null;game.opsUsed=false;game.opsNote="";
+  game.turn++;
+  // Reveal replacement-manager dossier sections as crisis decisions progress.
+  // The crisis campaign has five turns; this is isolated from legacy campaign mode.
+  if(typeof replacementHireTurn!=="undefined"){
+   Object.keys(replacementHireTurn).forEach(function(key){
+    const hire=replacementHireTurn[key];if(!hire)return;
+    const turnsAfterHire=game.turn-hire.turn;
+    if(turnsAfterHire>=1)hire.workRevealed=true;
+    if(turnsAfterHire>=2)hire.personalRevealed=true;
+   });
+  }
+  game.selected=null;game.opsUsed=false;game.opsNote="";
   if(game.turn>=stages.length){const goal=game.scenario.success;const passed=m.cash>=goal.cash&&m.continuity>=goal.continuity&&m.confidence>=goal.confidence&&m.progress>=goal.progress&&m.risk<=goal.risk;game.done=true;game.journal.push({stage:"ИТОГ",choice:passed?"Кризис преодолен устойчиво":"Кризис завершен, но устойчивость не подтверждена",effect:"Критерии: резерв ≥ "+goal.cash+" млн ₽; устойчивость выпуска ≥ "+goal.continuity+"; доверие ≥ "+goal.confidence+"; прогресс ≥ "+goal.progress+"; риски ≤ "+goal.risk+". Фактически: "+m.cash.toFixed(2)+" млн ₽; выпуск "+m.continuity+". Профильные показатели: "+profile.labels.map((label,j)=>label+" — "+(m.special?m.special[j]:profile.values[j])+"/100").join("; ")});document.getElementById("pageTitle").textContent=passed?"Кризис преодолен":"Итоги кризисного сценария";document.getElementById("impactTitle").textContent=passed?"КРИЗИС ПРЕОДОЛЕН":"СЦЕНАРИЙ ЗАВЕРШЕН · ЦЕЛИ НЕ ДОСТИГНУТЫ";document.getElementById("impactCopy").textContent=game.journal[game.journal.length-1].effect;switchView("journal");}
   render();pulseTurnEffects();document.getElementById("forecast").style.display="none";if(!game.done)switchView("decision");
  };
