@@ -1193,6 +1193,8 @@ setTimeout(()=>showWelcomeScreen(),250);
    let fire=text.querySelector(".dndFireBtn");
    if(!fire){fire=document.createElement("button");fire.type="button";fire.className="dndFireBtn";fire.textContent="Уволить руководителя";fire.onclick=()=>beginDismissal(index);text.appendChild(fire);}
    let recruitment=text.querySelector(".dndRecruitment");if(recruitment)recruitment.remove();
+   /* Keep the dismissal control outside the dossier content scroller so it cannot be clipped or hidden by legacy styles. */
+   if(fire&&dialog){fire.classList.add("dndFireFooter");dialog.appendChild(fire);fire.style.display="inline-flex";fire.style.visibility="visible";fire.style.opacity="1";fire.disabled=false;}
  };
  window.renderCandidates=function(){const old=document.getElementById("teamReserve");if(old)old.remove();};
  function ensureRecruitment(index){
@@ -1263,4 +1265,26 @@ setTimeout(()=>showWelcomeScreen(),250);
 })();
 </script>
 
+
+<style id="dndDossierFinalLayout">
+/* FINAL override: robust layout after legacy modal styles */
+#leaderProfileModal .leaderProfileDialog.dndDossierFrame{box-sizing:border-box!important;width:min(1240px,94vw)!important;max-width:94vw!important;max-height:92vh!important;height:auto!important;overflow:auto!important;padding:22px!important;display:grid!important;grid-template-columns:minmax(260px,34%) minmax(0,1fr)!important;grid-template-rows:auto auto minmax(0,1fr) auto!important;grid-template-areas:"close close" "portrait details" "portrait details" "portrait footer"!important;gap:14px 18px!important;align-items:start!important;background:linear-gradient(145deg,#172c3b,#0d1a26)!important;border:1px solid #8a7047!important;border-radius:18px!important}
+#leaderProfileModal .leaderProfileDialog.dndDossierFrame>.leaderProfileClose{grid-area:close!important;justify-self:end!important;position:relative!important;z-index:20!important}
+#leaderProfileModal .leaderProfileDialog.dndDossierFrame>.leaderProfileTop{grid-area:portrait!important;display:flex!important;flex-direction:column!important;gap:10px!important;min-width:0!important;padding:14px!important;border:1px solid #8a7047!important;border-radius:14px!important;background:#10202d!important}
+#leaderProfileModal .leaderProfileDialog.dndDossierFrame .leaderProfilePhoto{width:100%!important;height:clamp(280px,42vh,440px)!important;max-height:none!important;object-fit:cover!important;object-position:center 20%!important;flex:none!important}
+#leaderProfileModal .leaderProfileDialog.dndDossierFrame>.dndDossierText{grid-area:details!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-areas:"work work" "strength weakness" "personal personal"!important;gap:12px!important;min-width:0!important;overflow:visible!important;margin:0!important;padding:0!important;align-content:start!important}
+#leaderProfileModal .leaderProfileDialog.dndDossierFrame .dndWorkCard{grid-area:work!important}
+#leaderProfileModal .leaderProfileDialog.dndDossierFrame .dndStrengthCard{grid-area:strength!important}
+#leaderProfileModal .leaderProfileDialog.dndDossierFrame .dndWeaknessCard{grid-area:weakness!important}
+#leaderProfileModal .leaderProfileDialog.dndDossierFrame .dndPersonalCard{grid-area:personal!important}
+#leaderProfileModal .leaderProfileDialog.dndDossierFrame .dndDossierSection{box-sizing:border-box!important;min-width:0!important;margin:0!important;padding:15px!important;border-radius:12px!important;background:linear-gradient(145deg,#1b3444,#122431)!important;border:1px solid #526b7a!important}
+#leaderProfileModal .leaderProfileDialog.dndDossierFrame .dndDossierSection h3{margin:0 0 10px!important;color:#d9bd86!important;font-size:13px!important;letter-spacing:.08em!important}
+#leaderProfileModal .leaderProfileDialog.dndDossierFrame .dndDossierSection p{margin:0!important;color:#e3eaf0!important;font-size:14px!important;line-height:1.7!important;overflow-wrap:anywhere!important}
+#leaderProfileModal .leaderProfileDialog.dndDossierFrame .dndStrengthCard{background:linear-gradient(145deg,#17392f,#10251f)!important;border-color:#4b8068!important}
+#leaderProfileModal .leaderProfileDialog.dndDossierFrame .dndWeaknessCard{background:linear-gradient(145deg,#3b292d,#251a1d)!important;border-color:#8b565c!important}
+#leaderProfileModal .leaderProfileDialog.dndDossierFrame>.dndFireFooter{grid-area:footer!important;justify-self:center!important;align-self:start!important;display:inline-flex!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:25!important;margin:0 0 6px!important;padding:13px 26px!important;min-width:220px!important;background:#792f3c!important;border:1px solid #c46b78!important;color:#fff!important;border-radius:10px!important;font-weight:700!important;cursor:pointer!important}
+#leaderProfileModal .leaderProfileDialog.dndCandidatesMode{display:flex!important;flex-direction:column!important;grid-template-columns:none!important;grid-template-areas:none!important;width:96vw!important;height:96vh!important;max-height:96vh!important;overflow:hidden!important}
+#leaderProfileModal .leaderProfileDialog.dndCandidatesMode .dndRecruitment{flex:1 1 auto!important;min-height:0!important;overflow:auto!important}
+@media(max-width:800px){#leaderProfileModal .leaderProfileDialog.dndDossierFrame{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto auto auto!important;grid-template-areas:"close" "portrait" "details" "footer"!important;max-height:94vh!important}#leaderProfileModal .leaderProfileDialog.dndDossierFrame>.dndDossierText{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"work" "strength" "weakness" "personal"!important}#leaderProfileModal .leaderProfileDialog.dndDossierFrame .leaderProfilePhoto{height:260px!important}}
+</style>
 </body></html>\n<!-- gameplay scenario layer v2: narrative beats, consequence feedback and event toast -->\n
