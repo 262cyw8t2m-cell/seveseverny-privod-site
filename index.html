@@ -758,7 +758,7 @@ if(dndDialog&&dndText){
   const addTrait=(cls,title,body)=>{const card=document.createElement("section");card.className="leaderProfileSection dndDossierSection dndTraitCard "+cls;const h=document.createElement("h3"),p=document.createElement("p");h.textContent=title;p.textContent=body.trim();card.append(h,p);dndText.appendChild(card);};
   addTrait("dndStrengthCard","Сильные стороны",dndMatch[1]);addTrait("dndWeaknessCard","Слабые стороны и риски",dndMatch[2]);
  }
- let dndFire=dndDialog.querySelector(".dndFireBtn");if(!dndFire){dndFire=document.createElement("button");dndFire.type="button";dndFire.className="dndFireBtn dndFireFooter";dndFire.textContent="Уволить руководителя";dndFire.addEventListener("click",()=>window.__dndBeginDismissal&&window.__dndBeginDismissal(index));dndDialog.appendChild(dndFire);}
+ let dndFire=dndDialog.querySelector(".dndFireBtn");if(!dndFire){dndFire=document.createElement("button");dndFire.type="button";dndFire.className="dndFireBtn dndFireFooter";dndFire.textContent="Уволить руководителя";dndFire.onclick=()=>{const fn=window.__dndBeginDismissal;if(typeof fn==="function"){fn(index);}else{console.error("Dismissal flow is not initialized");}};dndDialog.appendChild(dndFire);}
 }
 modal.hidden=false;}
 function closeLeaderProfile(){const modal=document.getElementById("leaderProfileModal");if(modal)modal.hidden=true;}
@@ -1329,4 +1329,11 @@ setTimeout(()=>showWelcomeScreen(),250);
 #leaderProfileModal .leaderProfileDialog.dndCandidatesMode .dndCandidate .candidateWork{display:block!important;white-space:normal!important;line-height:1.55!important;overflow-wrap:anywhere!important}
 #leaderProfileModal .leaderProfileDialog.dndCandidatesMode .dndHireActions{position:sticky!important;bottom:0!important;display:flex!important;justify-content:space-between!important;align-items:center!important;gap:12px!important;background:#10202d!important;padding:12px!important;border-top:1px solid #8a7047!important;z-index:5!important}
 @media(max-width:850px){#leaderProfileModal .leaderProfileDialog.dndCandidatesMode .dndCandidates{grid-template-columns:minmax(0,1fr)!important}#leaderProfileModal .leaderProfileDialog.dndCandidatesMode .dndCandidate img{height:220px!important}}
+</style><style id="dndDossierCompactTraitsAndFireFix">
+#leaderProfileModal .leaderProfileDialog.dndDossierFrame>.dndDossierText{height:auto!important;min-height:0!important;align-self:start!important;align-content:start!important;grid-auto-rows:max-content!important;grid-template-rows:max-content max-content max-content!important}
+#leaderProfileModal .leaderProfileDialog.dndDossierFrame .dndDossierSection,#leaderProfileModal .leaderProfileDialog.dndDossierFrame .dndTraitCard{height:auto!important;min-height:0!important;max-height:none!important;align-self:start!important;justify-self:stretch!important;flex:none!important}
+#leaderProfileModal .leaderProfileDialog.dndDossierFrame .dndStrengthCard,#leaderProfileModal .leaderProfileDialog.dndDossierFrame .dndWeaknessCard{min-height:0!important;height:max-content!important;grid-row:auto!important}
+#leaderProfileModal .leaderProfileDialog.dndDossierFrame>.dndFireFooter{grid-area:footer!important;display:inline-flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;position:relative!important;z-index:100!important;cursor:pointer!important}
+#leaderProfileModal .leaderProfileDialog.dndDossierFrame{grid-template-rows:auto max-content max-content max-content!important}
+@media(max-width:800px){#leaderProfileModal .leaderProfileDialog.dndDossierFrame>.dndDossierText{grid-auto-rows:max-content!important;grid-template-rows:max-content max-content max-content max-content!important}}
 </style></body></html>\n<!-- gameplay scenario layer v2: narrative beats, consequence feedback and event toast -->\n
