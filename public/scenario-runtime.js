@@ -20,6 +20,54 @@
  {code:"H4",name:"Пилот и адаптация",tag:"Этап 4 · Проверка",title:"Пилот должен подтвердить эффект и безопасность",text:"Выбранная технология требует ограниченного пилота: определить базовый уровень, измерить цикл, качество, простои и реакцию работников. Необходимо сохранить ручной резерв на случай отказа.",opts:[["Провести пилот на одной операции с критериями остановки и обучением операторов","Сравнить результаты до и после: цикл, качество, безопасность, простои и обслуживание.","Дает проверяемую картину, но пилот временно занимает производственные и инженерные ресурсы."],["Расширить автоматизацию сразу на несколько участков после первичной оценки","Ускорить потенциальный эффект при наличии бюджета и готовности инфраструктуры.","Может ускорить преобразование, но повышает масштаб риска интеграции."],["Отложить пилот и продолжить только кадровые меры","Не вкладывать средства в технологию до стабилизации найма и обучения.","Снижает инвестиционный риск, но сохраняет зависимость от доступности работников."]],effects:[{cash:-.45,continuity:14,confidence:8,progress:20,risk:-18},{cash:-1.0,continuity:18,confidence:-5,progress:25,risk:8},{cash:-.15,continuity:5,confidence:4,progress:10,risk:-5}]},
  {code:"H5",name:"Закрепление новой модели",tag:"Этап 5 · Устойчивость",title:"Нужно закрепить изменения без перегрузки команды",text:"Пилотные результаты собраны. Руководству необходимо решить, как масштабировать практику, поддерживать квалификацию и контролировать реальный эффект без завышенных обещаний.",opts:[["Утвердить поэтапное расширение с KPI безопасности, качества и времени цикла","Масштабировать только после прохождения контрольных критериев и обучения персонала.","Снижает риск и создает устойчивую систему, но расширение будет постепенным."],["Закрепить матрицу навыков, наставничество и регулярную оценку загрузки","Развивать гибкость персонала параллельно с ограниченной автоматизацией.","Повышает кадровую устойчивость, но требует регулярного управленческого внимания."],["Считать пилот завершенным и отказаться от мониторинга после запуска","Не создавать дополнительных процедур оценки.","Экономит ресурсы управления, но эффект и риски могут остаться незамеченными."]],effects:[{cash:-.25,continuity:12,confidence:8,progress:24,risk:-18},{cash:-.3,continuity:10,confidence:10,progress:22,risk:-15},{cash:.1,continuity:-8,confidence:-8,progress:8,risk:12}]}]}
  };
+
+ // Build a detailed end-of-crisis debrief from actual decisions and modeled metric changes.
+ function buildCrisisDebrief(goal,metrics,decisionRecords,passed,scenarioConfig){
+  const esc=function(value){return String(value==null?"":value).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");};
+  const fmt=function(value,digits){return Number(value||0).toFixed(digits==null?0:digits).replace(".",",");};
+  const signed=function(value,digits){const n=Number(value||0);return (n>0?"+":"")+fmt(n,digits);};
+  const checks=[
+   ["Денежный резерв",metrics.cash,goal.cash,metrics.cash>=goal.cash,"млн ₽",2],
+   ["Устойчивость выпуска",metrics.continuity,goal.continuity,metrics.continuity>=goal.continuity,"/100",0],
+   ["Доверие команды",metrics.confidence,goal.confidence,metrics.confidence>=goal.confidence,"%",0],
+   ["Прогресс антикризисного плана",metrics.progress,goal.progress,metrics.progress>=goal.progress,"%",0],
+   ["Критические риски",metrics.risk,goal.risk,metrics.risk<=goal.risk,"%",0]
+  ];
+  const passedCount=checks.filter(function(item){return item[3];}).length;
+  const status=passed?"Устойчивое преодоление кризиса":passedCount>=4?"Почти достигнута устойчивость":passedCount>=2?"Частичная стабилизация":"Кризис не стабилизирован";
+  const checkHtml=checks.map(function(item){
+   const fact=fmt(item[1],item[5])+item[4],target=(item[0]==="Критические риски"?"не выше ":"не ниже ")+fmt(item[2],item[5])+item[4];
+   const color=item[3]?"#62d49b":"#ff8b83";
+   return "<div style='display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 10px;border-bottom:1px solid #294255'><strong style='color:#e5eff7'>"+esc(item[0])+"</strong><span style='color:#a9c5d8'>Факт "+esc(fact)+" · цель "+esc(target)+"</span><strong style='color:"+color+"'>"+(item[3]?"✓ Выполнено":"✕ Не выполнено")+"</strong></div>";
+  }).join("");
+  const upstreamMap={finance:{F2:["F1"],F3:["F1"],F4:["F1"]},supply:{S4:["S2","S3"],S5:["S3"]},staff:{H4:["H3"],H5:["H3"]}};
+  const byCode=Object.create(null);decisionRecords.forEach(function(record){if(record.scenarioDecision)byCode[record.scenarioDecision.code]=record.scenarioDecision;});
+  const metricNames={cash:"резерв, млн ₽",continuity:"устойчивость выпуска, п.п.",confidence:"доверие команды, п.п.",progress:"прогресс плана, п.п.",risk:"критические риски, п.п."};
+  const decisionHtml=decisionRecords.map(function(record){
+   const d=record.scenarioDecision;if(!d)return "";
+   const delta=d.metricDelta||{};
+   const deltas=Object.keys(metricNames).map(function(key){
+    const value=Number(delta[key]||0);if(Math.abs(value)<0.0001)return "";
+    const favorable=(key==="risk"?value<=0:value>=0),color=favorable?"#62d49b":"#ff8b83";
+    return "<span style='display:inline-block;margin:3px 5px 3px 0;padding:4px 7px;border-radius:6px;background:#142b3b;color:"+color+"'>"+esc(metricNames[key])+": "+esc(signed(value,key==="cash"?2:0))+"</span>";
+   }).join("");
+   const profileDelta=(d.profileLabels||[]).map(function(label,j){
+    const value=Number((d.profileDelta||[])[j]||0);if(!value)return "";
+    return "<span style='display:inline-block;margin:3px 5px 3px 0;padding:4px 7px;border-radius:6px;background:#1a3446;color:"+(value>=0?"#62d49b":"#ff8b83")+"'>"+esc(label)+": "+esc(signed(value,0))+"</span>";
+   }).join("");
+   let causal="";
+   if(d.dependencyNote){
+    const sourceCodes=(upstreamMap[scenarioConfig.key]||{})[d.code]||[];
+    const links=sourceCodes.map(function(code){const upstream=byCode[code];return upstream?"Ранее принятое решение («"+esc(upstream.choice)+"», "+esc(code)+")":"Ранее принятое решение ("+esc(code)+")";}).join(" + ");
+    causal="<div style='margin-top:8px;padding:9px 10px;border-left:3px solid #e7b45b;background:#302719;color:#f2d9a8'><strong>Причинная связь в модели:</strong> "+(links?links+" → ":"")+esc(d.dependencyNote)+"</div>";
+   }else{
+    causal="<div style='margin-top:8px;padding:9px 10px;border-left:3px solid #61b8e8;background:#142b3b;color:#b9d8ec'><strong>Прямая цепочка в модели:</strong> выбранное действие → "+esc(d.rationale)+" → изменения показателей выше.</div>";
+   }
+   return "<article style='margin:10px 0;padding:12px;border:1px solid #294255;border-radius:10px;background:linear-gradient(145deg,#132b3b,#0d1a26)'><div style='color:#8fb9d5;font-size:11px;letter-spacing:.05em'>ХОД "+esc(d.turn)+" · "+esc(d.code)+" — "+esc(d.name)+"</div><strong style='display:block;margin:5px 0;color:#f0f6fb;font-size:14px'>"+esc(d.choice)+"</strong><p style='margin:5px 0;color:#a9c5d8;line-height:1.55'>"+esc(d.rationale)+"</p><div style='margin-top:7px'>"+deltas+profileDelta+"</div>"+causal+"</article>";
+  }).join("");
+  return "<section style='margin-top:12px;padding:14px;border:1px solid #41627a;border-radius:12px;background:#0d1b27;color:#e5eff7'><h3 style='margin:0 0 7px;font-size:18px;color:#eaf6ff'>Разбор кризиса: "+esc(status)+"</h3><p style='margin:0 0 12px;color:#a9c5d8'>Выполнено критериев устойчивости: <strong style='color:#eaf6ff'>"+passedCount+" из 5</strong>. Оценка основана на фактических итоговых показателях сценарной модели.</p><div style='border:1px solid #294255;border-radius:9px;overflow:hidden'>"+checkHtml+"</div><h3 style='margin:18px 0 8px;font-size:16px;color:#eaf6ff'>Решения и последствия по ходам</h3><p style='margin:0 0 8px;color:#a9c5d8'>Цепочка отражает текущую логику сценария: выбранное решение, механизм, изменения KPI и специальные связи с предыдущими ходами, если они сработали.</p>"+decisionHtml+"<h3 style='margin:18px 0 7px;font-size:16px;color:#eaf6ff'>Что важно вынести из кризиса</h3><p style='margin:0;color:#b9d8ec;line-height:1.6'>Причинные связи отображаются только для зависимостей, которые действительно сработали в этой партии; это не свободная генерация объяснений.</p></section>";
+ }
+
  window.startScenarioRuntime=function(key){
   const cfg=scenarios[key];if(!cfg)return;
   window.activeScenarioKey=key;
@@ -110,7 +158,7 @@
   m.cash=Math.max(0,+(m.cash+eff.cash).toFixed(2));m.continuity=Math.max(0,Math.min(100,m.continuity+eff.continuity));m.confidence=Math.max(0,Math.min(100,m.confidence+eff.confidence));m.progress=Math.max(0,Math.min(100,m.progress+eff.progress));m.risk=Math.max(0,Math.min(100,m.risk+eff.risk));
   game.money=m.cash;game.shipped=m.continuity;game.trust=m.confidence;game.impl=m.progress;game.late=m.risk;
   const impact=(dependencyNote?dependencyNote+"\\n\\n":"")+"Профильное последствие: "+profileImpact+".\\n\\nПоследствия выбранного действия: денежный резерв "+(eff.cash>=0?"+":"")+eff.cash.toFixed(2).replace(".",",")+" млн ₽; устойчивость выпуска "+(eff.continuity>=0?"+":"")+eff.continuity+" п.п.; доверие "+(eff.confidence>=0?"+":"")+eff.confidence+" п.п.; прогресс кризисного плана "+(eff.progress>=0?"+":"")+eff.progress+" п.п.; критические риски "+(eff.risk>=0?"+":"")+eff.risk+" п.п.";
-  game.journal.push({stage:st.code,choice:opt[0],effect:opt[2]+" "+impact});game.chosen.push(idx);
+  game.journal.push({stage:st.code,choice:opt[0],effect:opt[2]+" "+impact,scenarioDecision:{turn:game.turn+1,code:st.code,name:st.name,optionIndex:idx,choice:opt[0],rationale:opt[2],dependencyNote:dependencyNote,metricBefore:{cash:before.cash,continuity:before.continuity,confidence:before.confidence,progress:before.progress,risk:before.risk,special:Array.isArray(before.special)?before.special.slice():[]},metricAfter:{cash:m.cash,continuity:m.continuity,confidence:m.confidence,progress:m.progress,risk:m.risk,special:Array.isArray(m.special)?m.special.slice():[]},metricDelta:{cash:+(m.cash-before.cash).toFixed(2),continuity:Math.round(m.continuity-before.continuity),confidence:Math.round(m.confidence-before.confidence),progress:Math.round(m.progress-before.progress),risk:Math.round(m.risk-before.risk)},profileLabels:profile.labels.slice(),profileDelta:trackChanges.slice()}});game.chosen.push(idx);
   document.getElementById("impactTitle").textContent="ЭТАП "+(game.turn+1)+" · ПОСЛЕДСТВИЯ РЕШЕНИЯ";
   document.getElementById("impactCopy").textContent=opt[2]+"\n\n"+impact;
   document.getElementById("turnImpact").style.display="flex";
@@ -127,7 +175,20 @@
    });
   }
   game.selected=null;game.opsUsed=false;game.opsNote="";
-  if(game.turn>=stages.length){const goal=game.scenario.success;const passed=m.cash>=goal.cash&&m.continuity>=goal.continuity&&m.confidence>=goal.confidence&&m.progress>=goal.progress&&m.risk<=goal.risk;game.done=true;game.journal.push({stage:"ИТОГ",choice:passed?"Кризис преодолен устойчиво":"Кризис завершен, но устойчивость не подтверждена",effect:"Критерии: резерв ≥ "+goal.cash+" млн ₽; устойчивость выпуска ≥ "+goal.continuity+"; доверие ≥ "+goal.confidence+"; прогресс ≥ "+goal.progress+"; риски ≤ "+goal.risk+". Фактически: "+m.cash.toFixed(2)+" млн ₽; выпуск "+m.continuity+". Профильные показатели: "+profile.labels.map((label,j)=>label+" — "+(m.special?m.special[j]:profile.values[j])+"/100").join("; ")});document.getElementById("pageTitle").textContent=passed?"Кризис преодолен":"Итоги кризисного сценария";document.getElementById("impactTitle").textContent=passed?"КРИЗИС ПРЕОДОЛЕН":"СЦЕНАРИЙ ЗАВЕРШЕН · ЦЕЛИ НЕ ДОСТИГНУТЫ";document.getElementById("impactCopy").textContent=game.journal[game.journal.length-1].effect;switchView("journal");}
+ if(game.turn>=stages.length){
+  const goal=game.scenario.success;
+  const passed=m.cash>=goal.cash&&m.continuity>=goal.continuity&&m.confidence>=goal.confidence&&m.progress>=goal.progress&&m.risk<=goal.risk;
+  const decisionRecords=game.journal.filter(function(entry){return !!entry.scenarioDecision;});
+  const reportStatus=passed?"Кризис преодолен устойчиво":"Кризис завершен — цели выполнены не полностью";
+  const criteriaCount=[m.cash>=goal.cash,m.continuity>=goal.continuity,m.confidence>=goal.confidence,m.progress>=goal.progress,m.risk<=goal.risk].filter(Boolean).length;
+  const reportHtml=buildCrisisDebrief(goal,m,decisionRecords,passed,game.scenario);
+  game.journal.push({stage:"ИТОГ",choice:reportStatus,effect:"Выполнено "+criteriaCount+" из 5 критериев устойчивости. Итоговые показатели и разбор причинно-следственных связей приведены ниже.",reportHtml:reportHtml});
+  document.getElementById("pageTitle").textContent=passed?"Кризис преодолен":"Итоги кризисного сценария";
+  document.getElementById("impactTitle").textContent=passed?"КРИЗИС ПРЕОДОЛЕН":"СЦЕНАРИЙ ЗАВЕРШЕН · ЦЕЛИ НЕ ДОСТИГНУТЫ";
+  document.getElementById("impactCopy").textContent=reportStatus+". Выполнено "+criteriaCount+" из 5 критериев. Подробный разбор открыт в журнале решений.";
+  game.done=true;
+  switchView("journal");
+ }
   render();pulseTurnEffects();document.getElementById("forecast").style.display="none";if(!game.done)switchView("decision");
  };
  const originalRender=window.render;
@@ -225,7 +286,7 @@ profileSpecs.financeGoals.forEach((g,i)=>{if(financeRows[i]){financeRows[i].chil
 
     // Explicitly refresh the decision journal in crisis mode from the authoritative game.journal array.
     const journalRoot=document.getElementById("journal");
-    if(journalRoot){journalRoot.innerHTML=game.journal.length?game.journal.map((entry,i)=>"<div class='journalItem'><strong>Ход "+(entry.stage==="ИТОГ"?"ИТОГ":i+1)+" · "+entry.stage+"</strong><small>"+entry.choice+"</small><div>"+entry.effect+"</div></div>").join(""):"<p style='color:var(--muted)'>Здесь появятся принятые решения и их последствия.</p>";}
+    if(journalRoot){journalRoot.innerHTML=game.journal.length?game.journal.map(function(entry,i){return "<div class='journalItem'><strong>Ход "+(entry.stage==="ИТОГ"?"ИТОГ":i+1)+" · "+entry.stage+"</strong><small>"+entry.choice+"</small><div>"+entry.effect+"</div>"+(entry.reportHtml||"")+"</div>";}).join(""):"<p style='color:var(--muted)'>Здесь появятся принятые решения и их последствия.</p>";}
 
     // Find the timeline by its own heading, not a brittle nth-child/tab-specific selector.
     const timeline=[...document.querySelectorAll(".card")].find(card=>card.querySelector(".cardHead h2")?.textContent.trim()==="Этапы антикризисной программы");
