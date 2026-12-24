@@ -243,7 +243,7 @@ export const directorRoster = [
     "scenario": "finance",
     "name": "Тимур Волков",
     "gender": "male",
-    "portrait": "director_035.jpg"
+    "portrait": "director_batch_current_01.png"
   },
   {
     "id": "036",
@@ -257,7 +257,7 @@ export const directorRoster = [
     "scenario": "supply",
     "name": "Денис Капустин",
     "gender": "male",
-    "portrait": "director_037.jpg"
+    "portrait": "director_batch_current_02.png"
   },
   {
     "id": "038",
@@ -271,7 +271,7 @@ export const directorRoster = [
     "scenario": "supply",
     "name": "Владимир Рябов",
     "gender": "male",
-    "portrait": "director_039.jpg"
+    "portrait": "director_batch_current_03.png"
   },
   {
     "id": "040",
