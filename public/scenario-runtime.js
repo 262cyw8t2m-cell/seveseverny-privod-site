@@ -166,9 +166,9 @@
   game.turn++;
   // Reveal replacement-manager dossier sections as crisis decisions progress.
   // The crisis campaign has five turns; this is isolated from legacy campaign mode.
-  if(typeof replacementHireTurn!=="undefined"){
-   Object.keys(replacementHireTurn).forEach(function(key){
-    const hire=replacementHireTurn[key];if(!hire)return;
+  if(window.replacementHireTurn){
+   Object.keys(window.replacementHireTurn).forEach(function(key){
+    const hire=window.replacementHireTurn[key];if(!hire)return;
     const turnsAfterHire=game.turn-hire.turn;
     if(turnsAfterHire>=1)hire.workRevealed=true;
     if(turnsAfterHire>=2)hire.personalRevealed=true;
