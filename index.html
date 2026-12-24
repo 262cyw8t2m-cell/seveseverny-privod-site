@@ -756,7 +756,7 @@ function toggleCandidates(index){const panel=document.getElementById("candidateS
 function renderCandidates(){const host=document.getElementById("reserveGrid");if(!host)return;host.innerHTML=leaders.map((l,i)=>'<div class="reserveRow"><div class="reserveRole"><img src="'+leaderPortraitUrl(l)+'" alt="Портрет '+l.name+'" loading="lazy" data-name="'+l.name+'" data-gender="'+l.gender+'" onerror="portraitFallback(this)"><div class="roleCopy"><strong>'+l.role+'</strong><small>Сейчас: '+l.name+'</small></div></div><div class="reserveActions"><button type="button" class="secondary" id="candidateToggle'+i+'" onclick="toggleCandidates('+i+')">Сменить руководителя</button></div><div class="reserveCandidates" id="candidateStrip'+i+'" hidden>'+candidatePool[i].map((n,j)=>'<button type="button" class="candidateFace '+(j===0?"chosen":"")+'" title="'+n+'" onclick="selectCandidate('+i+','+j+')"><img src="'+candidatePortrait(i,j)+'" alt="Портрет '+n+'" loading="lazy" data-name="'+n+'" data-gender="'+candidateGender(i,j)+'" onerror="portraitFallback(this)"><span>'+n+'</span></button>').join("")+'<div class="reserveConfirm"><span style="margin-right:auto;align-self:center;color:#9db6c8;font-size:11px">Выбран: <strong id="candidateSelected'+i+'">'+candidatePool[i][0]+'</strong></span><button type="button" class="primary" id="candidateConfirm'+i+'" disabled onclick="replaceDirector('+i+')">Подтвердить назначение</button></div></div></div>').join("");}
 const replacementHireTurn=Object.create(null);
 function markDossierDisclosure(index,message){const p=replacementHireTurn[index];if(!p)return;const q=(message||"").toLowerCase();if(/производств|сборк|снабжен|постав|финанс|затрат|оборуд|качеств|сотруд|кадр|обуч|нагруз|автомат|цифров|срок|заказ|отгруз/.test(q))p.workRevealed=true;if(game.turn-p.turn>=1&&/семь|семь[яе]|личн|увлеч|хобби|отдых|дом|интерес|вне работ|досуг/.test(q))p.personalRevealed=true;}
-function replaceDirector(index){const panel=document.getElementById("candidateStrip"+index);if(!panel)return;const chosen=panel.querySelector(".candidateFace.chosen");if(!chosen)return;const j=Array.from(panel.querySelectorAll(".candidateFace")).indexOf(chosen);if(j<0)return;const candidate=candidatePool[index][j],gender=candidateGender(index,j),previous=leaders[index].name;const candidatePhoto=candidatePortrait(index,j);replacementHireTurn[index]={turn:game.turn,workRevealed:false,personalRevealed:false};leaders[index].name=candidate;leaders[index].gender=gender;leaders[index].portrait=candidatePhoto.split("/").slice(-2).join("/");leaders[index].line=(gender==="female"?"Назначена на должность. ":"Назначен на должность. ")+leaders[index].line.replace(/^(Назначена|Назначен) на должность\. /,"");const rosterCandidate=directorRosterMap[candidate]||{};leaders[index].character=(rosterCandidate.character||leaders[index].character||leaders[index].line)+" После назначения проходит адаптацию в должности; оценка работы будет зависеть от решений и результатов.";leaders[index].personal=rosterCandidate.personal||(gender==="female"?"Вне работы любит проводить время с семьёй и друзьями, интересуется культурой и путешествиями. В общении спокойна, ценит искренность и уважение личных границ.":"Вне работы любит проводить время с семьёй и друзьями, интересуется спортом и путешествиями. В общении спокойный, ценит искренность и уважение личных границ.");candidatePool[index].splice(j,1);const genderRow=candidateGenderRows[index];genderRow.splice(j,1);if(window.scenarioCandidatePortraits&&window.scenarioCandidatePortraits[index])window.scenarioCandidatePortraits[index].splice(j,1);renderCandidates();const board=document.getElementById("boardLeaders");board.innerHTML=leaders.map((l,i)=>leaderCardHTML(l,i,true)).join("");document.getElementById("boardChat").innerHTML="";selectDirector(index);const box=document.getElementById("boardChat"),d=document.createElement("div");d.className="msg";d.innerHTML='<span class="by"></span><span class="body"></span>';d.querySelector(".by").textContent="Кадровое решение";d.querySelector(".body").textContent=previous+" освобождает должность; "+candidate+(gender==="female"?" назначена":" назначен")+" на роль «"+leaders[index].role+"». Учитывайте адаптацию нового руководителя в последующих обсуждениях.";box.appendChild(d);}
+function replaceDirector(index){const panel=document.getElementById("candidateStrip"+index);if(!panel)return;const chosen=panel.querySelector(".candidateFace.chosen");if(!chosen)return;const j=Array.from(panel.querySelectorAll(".candidateFace")).indexOf(chosen);if(j<0)return;const candidate=candidatePool[index][j],gender=candidateGender(index,j),previous=leaders[index].name;const candidatePhoto=candidatePortrait(index,j);replacementHireTurn[index]={turn:game.turn,workRevealed:true,personalRevealed:false};leaders[index].name=candidate;leaders[index].gender=gender;leaders[index].portrait=candidatePhoto.split("/").slice(-2).join("/");leaders[index].line=(gender==="female"?"Назначена на должность. ":"Назначен на должность. ")+leaders[index].line.replace(/^(Назначена|Назначен) на должность\. /,"");const rosterCandidate=directorRosterMap[candidate]||{};leaders[index].character=(rosterCandidate.character||leaders[index].character||leaders[index].line)+" После назначения проходит адаптацию в должности; оценка работы будет зависеть от решений и результатов.";leaders[index].personal=rosterCandidate.personal||(gender==="female"?"Вне работы любит проводить время с семьёй и друзьями, интересуется культурой и путешествиями. В общении спокойна, ценит искренность и уважение личных границ.":"Вне работы любит проводить время с семьёй и друзьями, интересуется спортом и путешествиями. В общении спокойный, ценит искренность и уважение личных границ.");candidatePool[index].splice(j,1);const genderRow=candidateGenderRows[index];genderRow.splice(j,1);if(window.scenarioCandidatePortraits&&window.scenarioCandidatePortraits[index])window.scenarioCandidatePortraits[index].splice(j,1);renderCandidates();const board=document.getElementById("boardLeaders");board.innerHTML=leaders.map((l,i)=>leaderCardHTML(l,i,true)).join("");document.getElementById("boardChat").innerHTML="";selectDirector(index);const box=document.getElementById("boardChat"),d=document.createElement("div");d.className="msg";d.innerHTML='<span class="by"></span><span class="body"></span>';d.querySelector(".by").textContent="Кадровое решение";d.querySelector(".body").textContent=previous+" освобождает должность; "+candidate+(gender==="female"?" назначена":" назначен")+" на роль «"+leaders[index].role+"». Учитывайте адаптацию нового руководителя в последующих обсуждениях.";box.appendChild(d);}
 let game={turn:0,money:6,shipped:0,trust:55,impl:0,late:0,selected:null,done:false,journal:[],orderShip:[0,0,0],chosen:[],opsUsed:false,opsNote:""};
 const orders=[{id:"СП-41",client:"Лифтстрой",qty:5,due:2},{id:"СП-42",client:"Невский квартал",qty:10,due:5},{id:"СП-43",client:"Полярный порт",qty:11,due:8}];
 const fmt=x=>x.toFixed(1).replace(".",",");
@@ -1072,6 +1072,35 @@ setTimeout(()=>showWelcomeScreen(),250);
 .dndHireActions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
 .dndHireActions .primary{background:#1b5b7d;border-color:#4b9fc9}
 @media(max-width:680px){.dndCandidates{grid-template-columns:1fr}.dndCandidate{display:grid;grid-template-columns:90px minmax(0,1fr);align-items:start}.dndCandidate img{width:90px;height:120px;grid-row:span 3}.dndCandidate .candidateWork{grid-column:2}.dndRecruitment{padding:10px}}
+ .dndDossierFrame{width:min(1120px,96vw)!important;max-height:92vh!important;display:grid!important;grid-template-columns:minmax(270px,34%) minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important;gap:20px!important;padding:24px!important;border:1px solid #8a6e42!important;border-radius:20px!important;background:radial-gradient(ellipse at 18% 0%,#263d4d 0%,#111e29 58%,#0b141c 100%)!important;box-shadow:0 24px 80px #000b,0 0 0 4px #b58b4c22!important}
+.dndDossierFrame:before{inset:7px!important;border:1px solid #8a6e423d!important;border-radius:14px!important}
+.dndDossierFrame .leaderProfileClose{grid-column:1/-1!important;grid-row:1!important;justify-self:end!important;margin:0!important;background:#1a2c39!important;border:1px solid #7d6848!important;color:#e8d8b8!important}
+.dndCharacterPortraitPanel{grid-column:1!important;grid-row:2!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:13px!important;padding:16px!important;border:1px solid #8a6e42!important;border-radius:15px!important;background:linear-gradient(165deg,#1d3444,#101b25)!important;box-shadow:inset 0 0 0 3px #8a6e4218!important}
+.dndCharacterPortraitPanel .leaderProfilePhoto{width:100%!important;height:330px!important;object-fit:cover!important;border:2px solid #9a7b4a!important;border-radius:10px!important;box-shadow:0 12px 30px #0007!important}
+.dndCharacterPortraitPanel .leaderProfileName{font-size:23px!important;font-weight:900!important;color:#f1dfbd!important;letter-spacing:.015em!important}
+.dndCharacterPortraitPanel .leaderProfileRole{font-size:13px!important;color:#b9c9d4!important}
+.dndCharacterStamp{font-size:10px!important;letter-spacing:.18em!important;font-weight:900!important;text-align:center!important;color:#d4b77e!important;padding:8px 6px!important;border-top:1px solid #8a6e42!important;border-bottom:1px solid #8a6e42!important}
+.dndCharacterStats{display:grid!important;gap:7px!important}
+.dndCharacterStats span{display:flex!important;justify-content:space-between!important;gap:10px!important;font-size:10px!important;color:#d8e2e8!important;background:#0d1923!important;border:1px solid #31495a!important;border-radius:7px!important;padding:8px!important}
+.dndCharacterStats b{color:#c6a66b!important;letter-spacing:.08em!important}
+.dndDossierText{grid-column:2!important;grid-row:2!important;align-content:start!important;grid-template-columns:1fr!important;gap:12px!important;margin:0!important;overflow:auto!important;padding:2px 6px 12px 0!important}
+.dndDossierSection{border:1px solid #6f5b3b!important;border-radius:12px!important;background:linear-gradient(145deg,#1b2c38,#111d27)!important;padding:17px!important;box-shadow:inset 0 1px #ffffff08!important}
+.dndDossierSection h3{color:#d7b779!important;font-size:12px!important;letter-spacing:.12em!important;text-transform:uppercase!important}
+.dndDossierSection p{color:#e0e8ed!important;font-size:13px!important;line-height:1.75!important}
+.dndFireBtn{grid-column:2!important;justify-self:start!important;border-radius:9px!important;letter-spacing:.04em!important}
+.dndRecruitment{grid-column:1/-1!important}
+.dndConfirmOverlay{position:fixed;inset:0;z-index:11000;display:flex;align-items:center;justify-content:center;padding:20px;background:#02070dcc;backdrop-filter:blur(7px)}
+.dndConfirmCard{width:min(520px,96vw);padding:26px;border:1px solid #9b7a48;border-radius:18px;background:linear-gradient(145deg,#1c303e,#0c1822);box-shadow:0 25px 90px #000b,0 0 0 4px #9b7a4822;color:#e8eff4;text-align:left}
+.dndConfirmIcon{width:40px;height:40px;display:grid;place-items:center;border:1px solid #bd775c;border-radius:10px;background:#492b2b;color:#f2b29a;font-size:23px;font-weight:900;margin-bottom:14px}
+.dndConfirmEyebrow{font-size:10px;font-weight:900;letter-spacing:.2em;color:#d0ad6f;margin-bottom:8px}
+.dndConfirmCard h2{margin:0 0 10px;font-size:23px;color:#f2e4c9}
+.dndConfirmCard p{margin:0;color:#d5e0e7;line-height:1.65;font-size:14px}
+.dndConfirmMeta{margin-top:14px;padding:10px 12px;border-left:3px solid #9b7a48;background:#101e29;color:#aebfcb;font-size:12px;line-height:1.55}
+.dndConfirmButtons{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:22px}
+.dndConfirmButtons button{padding:11px 15px;border-radius:9px;font-weight:800;cursor:pointer}
+.dndConfirmCancel{background:#152735;border:1px solid #426176;color:#dbe7ef}
+.dndConfirmAccept{background:linear-gradient(135deg,#713b34,#4a2528);border:1px solid #bc7963;color:#ffebe3}
+@media(max-width:700px){.dndDossierFrame{grid-template-columns:1fr!important;grid-template-rows:auto auto!important;overflow:auto!important;padding:15px!important}.dndCharacterPortraitPanel{grid-column:1!important;grid-row:2!important}.dndCharacterPortraitPanel .leaderProfilePhoto{height:250px!important}.dndDossierText{grid-column:1!important;grid-row:3!important}.dndFireBtn{grid-column:1!important}.dndConfirmCard{padding:20px}}
 </style>
 <script>
 (function(){
@@ -1080,13 +1109,16 @@ setTimeout(()=>showWelcomeScreen(),250);
  window.toggleLeaderProfile=function(index,event){
    if(event)event.stopPropagation();
    const l=leaders[index];if(!l)return;
-   const hireProgress=replacementHireTurn[index];if(hireProgress){const elapsed=Math.max(0,game.turn-hireProgress.turn);if(elapsed>=1)hireProgress.workRevealed=true;if(elapsed>=2)hireProgress.personalRevealed=true;}
+   const hireProgress=replacementHireTurn[index];if(hireProgress){const elapsed=Math.max(0,game.turn-hireProgress.turn);hireProgress.workRevealed=true;if(elapsed>=1)hireProgress.personalRevealed=true;}
    originalToggleProfile(index,event);
    const dialog=document.querySelector("#leaderProfileModal .leaderProfileDialog");
    const text=document.getElementById("leaderProfileText");
    if(!dialog||!text)return;
    dialog.classList.add("dndDossierFrame");text.classList.add("dndDossierText");
    text.querySelectorAll(".leaderProfileSection").forEach(s=>s.classList.add("dndDossierSection"));
+   const top=document.querySelector("#leaderProfileModal .leaderProfileTop");
+   if(top){top.classList.add("dndCharacterPortraitPanel");let stamp=top.querySelector(".dndCharacterStamp");if(!stamp){stamp=document.createElement("div");stamp.className="dndCharacterStamp";stamp.textContent="ДОСЬЕ РУКОВОДИТЕЛЯ";top.appendChild(stamp);}let stats=top.querySelector(".dndCharacterStats");if(!stats){stats=document.createElement("div");stats.className="dndCharacterStats";stats.innerHTML="<span><b>РОЛЬ</b>"+escapeHtml(l.role)+"</span><span><b>СТАТУС</b>"+(hireProgress?"НАЗНАЧЕН":"В ШТАТЕ")+"</span><span><b>ПРОФИЛЬ</b>"+(hireProgress?"АДАПТАЦИЯ":"ОЦЕНЕН")+"</span>";top.appendChild(stats);}}
+   if(hireProgress&&Math.max(0,game.turn-hireProgress.turn)===0&&!hireProgress.personalRevealed){const personal=l.personal||"";if(personal){const partial=personal.split(/(?<=[.!?])\\s+/).slice(0,2).join(" ");if(partial){const box=document.createElement("section");box.className="leaderProfileSection dndDossierSection dndPersonalPartial";box.innerHTML="<h3>Личное · первые наблюдения</h3><p></p>";box.querySelector("p").textContent=partial;text.appendChild(box);}}}
    let fire=text.querySelector(".dndFireBtn");
    if(!fire){fire=document.createElement("button");fire.type="button";fire.className="dndFireBtn";fire.textContent="Уволить руководителя";fire.onclick=()=>beginDismissal(index);text.appendChild(fire);}
    let recruitment=text.querySelector(".dndRecruitment");if(recruitment)recruitment.remove();
@@ -1099,11 +1131,24 @@ setTimeout(()=>showWelcomeScreen(),250);
  }
  function beginDismissal(index){
    const l=leaders[index];if(!l)return;
-   if(!confirm("Вы действительно хотите уволить "+l.name+"? Это кадровое решение повлияет на работу подразделения. Продолжить?"))return;
+   showDismissalConfirmation(index);return;
+ }
+ function proceedDismissal(index){
+   const l=leaders[index];if(!l)return;
    const fire=document.querySelector("#leaderProfileText .dndFireBtn");if(fire)fire.disabled=true;
    const area=ensureRecruitment(index);if(!area)return;
    area.innerHTML='<div class="dndSearchWait"><div class="dndSearchSpinner"></div><div><h3>Поиск кандидатов</h3><p class="subcopy">Подбираем трёх специалистов под должность «'+escapeHtml(l.role)+'», анализируем рабочий профиль и соответствие кризису…</p></div></div>';
    window.setTimeout(()=>showCandidates(index),5000);
+ }
+ function showDismissalConfirmation(index){
+   const l=leaders[index];if(!l)return;
+   let modal=document.getElementById("dndDismissConfirm");if(modal)modal.remove();
+   modal=document.createElement("div");modal.id="dndDismissConfirm";modal.className="dndConfirmOverlay";
+   modal.innerHTML="<div class=\\\"dndConfirmCard\\\" role=\\\"dialog\\\" aria-modal=\\\"true\\\"><div class=\\\"dndConfirmIcon\\\">!</div><div class=\\\"dndConfirmEyebrow\\\">КАДРОВОЕ РЕШЕНИЕ</div><h2>Уволить руководителя?</h2><p></p><div class=\\\"dndConfirmMeta\\\">После подтверждения начнётся подбор трёх кандидатов на эту должность.</div><div class=\\\"dndConfirmButtons\\\"><button type=\\\"button\\\" class=\\\"dndConfirmCancel\\\">Отмена</button><button type=\\\"button\\\" class=\\\"dndConfirmAccept\\\">Подтвердить увольнение</button></div></div>";
+   modal.querySelector("p").textContent="Вы действительно хотите освободить должность "+l.role+" — "+l.name+"?";
+   modal.querySelector(".dndConfirmCancel").onclick=()=>modal.remove();
+   modal.querySelector(".dndConfirmAccept").onclick=()=>{modal.remove();proceedDismissal(index);};
+   modal.addEventListener("click",e=>{if(e.target===modal)modal.remove();});document.body.appendChild(modal);
  }
  function showCandidates(index){
    const area=ensureRecruitment(index);if(!area)return;
