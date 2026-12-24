@@ -1135,6 +1135,14 @@ setTimeout(()=>showWelcomeScreen(),250);
 .dndCandidatesMode .dndHireActions{margin-top:18px!important;padding-top:14px!important;border-top:1px solid #8a6e4244!important}
 .dndCandidatesMode .dndHireActions .primary{padding:13px 22px!important;font-size:15px!important}
 @media(max-width:760px){.dndDossierFrame.dndCandidatesMode{inset:1vh 1vw!important;width:98vw!important;height:98vh!important;padding:12px!important}.dndCandidatesMode .dndCandidates{grid-template-columns:1fr!important}.dndCandidatesMode .dndCandidate{display:grid!important;grid-template-columns:110px minmax(0,1fr)!important}.dndCandidatesMode .dndCandidate img{height:140px!important;width:110px!important;grid-row:span 3!important}}
+/* Force hidden semantics to win against dossier display rules; avoid stale layout during mode switches */
+#leaderProfileModal .leaderProfileTop[hidden],#leaderProfileModal #leaderProfileText[hidden]{display:none!important}
+#leaderProfileModal .dndCandidatesMode{position:fixed!important;inset:2vh 2vw!important;width:96vw!important;height:96vh!important;max-height:96vh!important;min-height:0!important;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
+#leaderProfileModal .dndCandidatesMode .dndRecruitment{flex:1 1 0!important;min-height:0!important;overflow-y:auto!important;display:flex!important;flex-direction:column!important}
+#leaderProfileModal .dndCandidatesMode .dndCandidates{flex:1 0 auto!important;align-content:start!important}
+#leaderProfileModal .dndCandidatesMode .dndCandidate{min-height:0!important}
+#leaderProfileModal .dndCandidatesMode .dndCandidate .candidateWork{font-size:clamp(12px,0.9vw,14px)!important;line-height:1.55!important}
+#leaderProfileModal .dndCandidatesMode .dndHireActions{flex:0 0 auto!important}
 </style>
 <script>
 (function(){
@@ -1142,6 +1150,8 @@ setTimeout(()=>showWelcomeScreen(),250);
  const originalToggleProfile=window.toggleLeaderProfile;
  window.toggleLeaderProfile=function(index,event){
    if(event)event.stopPropagation();
+   const modal=document.getElementById("leaderProfileModal");const dialog=modal&&modal.querySelector(".leaderProfileDialog");
+   if(dialog){dialog.classList.remove("dndCandidatesMode");const stale=dialog.querySelector(".dndRecruitment");if(stale)stale.remove();const top=modal.querySelector(".leaderProfileTop");const text=document.getElementById("leaderProfileText");if(top)top.hidden=false;if(text)text.hidden=false;}
    const l=leaders[index];if(!l)return;
    const hireProgress=replacementHireTurn[index];let elapsed=Infinity;if(hireProgress){elapsed=Math.max(0,game.turn-hireProgress.turn);hireProgress.workRevealed=true;hireProgress.personalRevealed=elapsed>=2;}
    originalToggleProfile(index,event);
@@ -1215,6 +1225,8 @@ setTimeout(()=>showWelcomeScreen(),250);
    const selected=area.querySelector(".dndCandidate.chosen");if(!selected)return;
    const j=Number(selected.dataset.candidateIndex);
    window.__dndChooseCandidate(index,j);
+   const modal=document.getElementById("leaderProfileModal");const dialog=modal&&modal.querySelector(".leaderProfileDialog");
+   if(dialog){dialog.classList.remove("dndCandidatesMode");const recruit=dialog.querySelector(".dndRecruitment");if(recruit)recruit.remove();const top=modal.querySelector(".leaderProfileTop");const text=document.getElementById("leaderProfileText");if(top)top.hidden=false;if(text)text.hidden=false;}
    // Existing hire engine reads selected index from candidateStrip and preserves portrait/gender handling.
    replaceDirector(index);
    closeLeaderProfile();
