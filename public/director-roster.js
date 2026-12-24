@@ -5,7 +5,7 @@ export const directorRoster = [
     "scenario": "finance",
     "name": "Александр Корнеев",
     "gender": "male",
-    "portrait": "director_001.jpg"
+    "portrait": "portrait_021.png"
   },
   {
     "id": "002",
@@ -19,7 +19,7 @@ export const directorRoster = [
     "scenario": "finance",
     "name": "Илья Захаров",
     "gender": "male",
-    "portrait": "director_003.jpg"
+    "portrait": "portrait_022.png"
   },
   {
     "id": "004",
@@ -33,7 +33,7 @@ export const directorRoster = [
     "scenario": "finance",
     "name": "Сергей Кузнецов",
     "gender": "male",
-    "portrait": "director_005.jpg"
+    "portrait": "portrait_023.png"
   },
   {
     "id": "006",
@@ -47,7 +47,7 @@ export const directorRoster = [
     "scenario": "finance",
     "name": "Павел Сафонов",
     "gender": "male",
-    "portrait": "director_007.jpg"
+    "portrait": "portrait_024.png"
   },
   {
     "id": "008",
@@ -762,4 +762,4 @@ export const directorByPortrait = new Map(directorRoster.map(entry => [entry.por
 export const getDirector = name => directorByName.get(name) ?? null;
 export const getDirectorPortrait = name => getDirector(name)?.portrait ?? null;
 export const getDirectorGender = name => getDirector(name)?.gender ?? null;
-export function validateDirectorRoster(){const errors=[];if(directorRoster.length!==108)errors.push("count");if(directorByName.size!==108)errors.push("duplicate names");if(directorByPortrait.size!==108)errors.push("duplicate portrait");for(const scenario of ["finance","supply","staff"])if(directorRoster.filter(x=>x.scenario===scenario).length!==36)errors.push(scenario+" count");for(const x of directorRoster)if(!["female","male"].includes(x.gender)||!/^director_\\d{3}\\.jpg$/.test(x.portrait))errors.push(x.name+" invalid entry");return{valid:!errors.length,count:directorRoster.length,errors};}
+export function validateDirectorRoster(){const errors=[];if(directorRoster.length!==108)errors.push("count");if(directorByName.size!==108)errors.push("duplicate names");if(directorByPortrait.size!==108)errors.push("duplicate portrait");for(const scenario of ["finance","supply","staff"])if(directorRoster.filter(x=>x.scenario===scenario).length!==36)errors.push(scenario+" count");for(const x of directorRoster)if(!["female","male"].includes(x.gender)||!/^(?:director_\\d{3}\\.jpg|portrait_\\d{3}\\.png)$/.test(x.portrait))errors.push(x.name+" invalid entry");return{valid:!errors.length,count:directorRoster.length,errors};}
