@@ -187,7 +187,7 @@ export const directorRoster = [
     "scenario": "finance",
     "name": "Леонид Морозов",
     "gender": "male",
-    "portrait": "director_027.jpg"
+    "portrait": "portrait_035.png"
   },
   {
     "id": "028",
@@ -201,7 +201,7 @@ export const directorRoster = [
     "scenario": "finance",
     "name": "Руслан Новиков",
     "gender": "male",
-    "portrait": "director_010.jpg"
+    "portrait": "portrait_036.png"
   },
   {
     "id": "030",
@@ -215,7 +215,7 @@ export const directorRoster = [
     "scenario": "finance",
     "name": "Фёдор Белов",
     "gender": "male",
-    "portrait": "director_058.jpg"
+    "portrait": "portrait_039.png"
   },
   {
     "id": "032",
@@ -229,7 +229,7 @@ export const directorRoster = [
     "scenario": "finance",
     "name": "Вадим Жуков",
     "gender": "male",
-    "portrait": "director_014.jpg"
+    "portrait": "portrait_041.png"
   },
   {
     "id": "034",
