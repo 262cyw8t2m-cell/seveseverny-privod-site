@@ -1079,7 +1079,7 @@ setTimeout(()=>showWelcomeScreen(),250);
  const originalToggleProfile=window.toggleLeaderProfile;
  window.toggleLeaderProfile=function(index,event){
    if(event)event.stopPropagation();
-   const l=window.leaders&&leaders[index];if(!l)return;
+   const l=leaders[index];if(!l)return;
    const hireProgress=replacementHireTurn[index];if(hireProgress){const elapsed=Math.max(0,game.turn-hireProgress.turn);if(elapsed>=1)hireProgress.workRevealed=true;if(elapsed>=2)hireProgress.personalRevealed=true;}
    originalToggleProfile(index,event);
    const dialog=document.querySelector("#leaderProfileModal .leaderProfileDialog");
