@@ -758,7 +758,7 @@ if(dndDialog&&dndText){
   const addTrait=(cls,title,body)=>{const card=document.createElement("section");card.className="leaderProfileSection dndDossierSection dndTraitCard "+cls;const h=document.createElement("h3"),p=document.createElement("p");h.textContent=title;p.textContent=body.trim();card.append(h,p);dndText.appendChild(card);};
   addTrait("dndStrengthCard","Сильные стороны",dndMatch[1]);addTrait("dndWeaknessCard","Слабые стороны и риски",dndMatch[2]);
  }
- let dndFire=dndDialog.querySelector(".dndFireBtn");if(!dndFire){dndFire=document.createElement("button");dndFire.type="button";dndFire.className="dndFireBtn dndFireFooter";dndFire.textContent="Уволить руководителя";dndFire.addEventListener("click",()=>beginDismissal(index));dndDialog.appendChild(dndFire);}
+ let dndFire=dndDialog.querySelector(".dndFireBtn");if(!dndFire){dndFire=document.createElement("button");dndFire.type="button";dndFire.className="dndFireBtn dndFireFooter";dndFire.textContent="Уволить руководителя";dndFire.addEventListener("click",()=>window.__dndBeginDismissal&&window.__dndBeginDismissal(index));dndDialog.appendChild(dndFire);}
 }
 modal.hidden=false;}
 function closeLeaderProfile(){const modal=document.getElementById("leaderProfileModal");if(modal)modal.hidden=true;}
@@ -1224,6 +1224,7 @@ setTimeout(()=>showWelcomeScreen(),250);
    const l=leaders[index];if(!l)return;
    showDismissalConfirmation(index);return;
  }
+ window.__dndBeginDismissal=beginDismissal;
  function proceedDismissal(index){
    const l=leaders[index];if(!l)return;
    const fire=document.querySelector("#leaderProfileText .dndFireBtn");if(fire)fire.disabled=true;
@@ -1316,4 +1317,16 @@ setTimeout(()=>showWelcomeScreen(),250);
 #leaderProfileModal .leaderProfileDialog.dndDossierFrame .dndWeaknessCard{background:linear-gradient(145deg,#3b292d,#251a1d)!important;border-color:#8b565c!important}
 #leaderProfileModal .leaderProfileDialog.dndDossierFrame>.dndFireFooter{grid-area:footer!important;justify-self:center!important;align-self:start!important;display:inline-flex!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:25!important;margin:0 0 6px!important;padding:13px 26px!important;min-width:220px!important;background:#792f3c!important;border:1px solid #c46b78!important;color:#fff!important;border-radius:10px!important;font-weight:700!important;cursor:pointer!important}
 @media(max-width:800px){#leaderProfileModal .leaderProfileDialog.dndDossierFrame{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto auto auto!important;grid-template-areas:"close" "portrait" "details" "footer"!important;max-height:94vh!important}#leaderProfileModal .leaderProfileDialog.dndDossierFrame>.dndDossierText{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"work" "strength" "weakness" "personal"!important}#leaderProfileModal .leaderProfileDialog.dndDossierFrame .leaderProfilePhoto{height:260px!important}}
+</style><style id="dndDossierInteractionAndPanelsFix">
+#leaderProfileModal .leaderProfileDialog.dndDossierFrame>.dndDossierText{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important}
+#leaderProfileModal .leaderProfileDialog.dndDossierFrame .dndDossierSection{position:relative!important;display:block!important;float:none!important;width:auto!important;max-width:none!important}
+#leaderProfileModal .leaderProfileDialog.dndCandidatesMode{box-sizing:border-box!important;display:flex!important;flex-direction:column!important;width:min(1440px,96vw)!important;height:94vh!important;max-height:94vh!important;min-height:0!important;overflow:hidden!important;padding:18px!important;gap:12px!important}
+#leaderProfileModal .leaderProfileDialog.dndCandidatesMode>.leaderProfileClose{flex:0 0 auto!important;align-self:flex-end!important}
+#leaderProfileModal .leaderProfileDialog.dndCandidatesMode>.dndRecruitment{display:block!important;flex:1 1 0!important;min-height:0!important;max-height:none!important;width:100%!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;padding:12px!important;box-sizing:border-box!important}
+#leaderProfileModal .leaderProfileDialog.dndCandidatesMode .dndCandidates{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important;align-items:stretch!important}
+#leaderProfileModal .leaderProfileDialog.dndCandidatesMode .dndCandidate{min-width:0!important;height:auto!important;max-height:none!important;display:flex!important;flex-direction:column!important;gap:10px!important;overflow:visible!important;white-space:normal!important;text-align:left!important;padding:14px!important}
+#leaderProfileModal .leaderProfileDialog.dndCandidatesMode .dndCandidate img{width:100%!important;height:clamp(220px,32vh,340px)!important;object-fit:cover!important;object-position:center 20%!important}
+#leaderProfileModal .leaderProfileDialog.dndCandidatesMode .dndCandidate .candidateWork{display:block!important;white-space:normal!important;line-height:1.55!important;overflow-wrap:anywhere!important}
+#leaderProfileModal .leaderProfileDialog.dndCandidatesMode .dndHireActions{position:sticky!important;bottom:0!important;display:flex!important;justify-content:space-between!important;align-items:center!important;gap:12px!important;background:#10202d!important;padding:12px!important;border-top:1px solid #8a7047!important;z-index:5!important}
+@media(max-width:850px){#leaderProfileModal .leaderProfileDialog.dndCandidatesMode .dndCandidates{grid-template-columns:minmax(0,1fr)!important}#leaderProfileModal .leaderProfileDialog.dndCandidatesMode .dndCandidate img{height:220px!important}}
 </style></body></html>\n<!-- gameplay scenario layer v2: narrative beats, consequence feedback and event toast -->\n
