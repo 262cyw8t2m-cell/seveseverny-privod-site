@@ -657,7 +657,7 @@ h2,h3{font-weight:700!important}
 <section class="panelSection" id="view-board"><div class="gridMain">
  <div class="card"><div class="cardHead"><h2>Совет директоров</h2><span class="eyebrow">Выберите руководителя для личного совещания</span></div>
  <div class="cardBody"><div class="leaders directorPicker" id="boardLeaders"></div>
- <div class="teamReserve" id="teamReserve"><div class="reserveHead"><strong>Резерв руководителей</strong><span>5 кандидатов на каждую должность</span></div><div class="reserveGrid" id="reserveGrid"></div></div>
+ <div id="teamReserve" class="teamReserve" hidden aria-hidden="true"></div>
  <div class="actionRow"><button class="primary" onclick="startGroupMeeting()">Созвать общее совещание · все 6 руководителей</button></div>
  <div class="meetingTitle" id="meetingTitle">Личное совещание · выберите руководителя</div>
  <div class="chatbox" id="boardChat"></div>
@@ -1041,6 +1041,104 @@ setTimeout(()=>showWelcomeScreen(),250);
   icon.addEventListener('blur',scheduleHide);
  });
  window.addEventListener('resize',()=>{if(activeTip){activeTip.remove();activeTip=null}});
+})();
+</script>
+
+
+<style>
+/* Character dossier presentation and recruitment flow */
+#leaderProfileModal .leaderProfileDialog{position:relative;overflow:auto}
+.dndDossierFrame{border:1px solid #42627a;border-radius:18px;background:radial-gradient(ellipse at top left,#1a3b50 0,#102331 62%);box-shadow:0 20px 70px #0009}
+.dndDossierFrame:before{content:"";position:absolute;inset:8px;border:1px solid #35536a;border-radius:12px;pointer-events:none}
+.dndDossierText{position:relative;z-index:1}
+.dndDossierSection{border:1px solid #34546b;border-radius:12px;background:linear-gradient(145deg,#193448,#10212e);padding:16px;margin-bottom:12px}
+.dndDossierSection h3{margin:0 0 8px;color:#91d1f4;font-size:15px;letter-spacing:.04em}
+.dndDossierSection p{margin:0;color:#dce8f0;line-height:1.75}
+.dndFireBtn{margin-top:12px;background:linear-gradient(135deg,#682c35,#3b2029);border:1px solid #a85863;color:#ffe7e9;font-weight:800;padding:11px 16px}
+.dndFireBtn:hover{background:linear-gradient(135deg,#843642,#4a222d);border-color:#e47b86}
+.dndRecruitment{position:relative;z-index:2;border:1px solid #41627a;border-radius:14px;padding:16px;background:#0a1823;margin-top:12px}
+.dndRecruitment h3{margin:0 0 8px;color:#a6dcff}
+.dndRecruitment .subcopy{color:#9db5c7;font-size:12px;margin:0 0 12px}
+.dndSearchWait{display:flex;align-items:center;gap:14px;min-height:110px}
+.dndSearchSpinner{width:36px;height:36px;border:3px solid #29485e;border-top-color:#79cbf4;border-radius:50%;animation:dndSpin .8s linear infinite;flex:0 0 36px}
+@keyframes dndSpin{to{transform:rotate(360deg)}}
+.dndCandidates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.dndCandidate{border:1px solid #304e63;border-radius:12px;padding:10px;background:linear-gradient(155deg,#162d3d,#0b1924);display:flex;flex-direction:column;gap:8px;text-align:left;min-width:0}
+.dndCandidate.chosen{border-color:#7bcdf7;box-shadow:0 0 0 2px #4ba9dc44;background:linear-gradient(155deg,#1b4058,#102333)}
+.dndCandidate img{width:100%;height:180px;object-fit:cover;object-position:center 25%;border-radius:8px;border:1px solid #36566d}
+.dndCandidate .candidateName{font-weight:800;font-size:13px;color:#eaf5fc}
+.dndCandidate .candidateRole{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:#8ec9ec}
+.dndCandidate .candidateWork{font-size:11px;line-height:1.55;color:#c5d6e2}
+.dndHireActions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.dndHireActions .primary{background:#1b5b7d;border-color:#4b9fc9}
+@media(max-width:680px){.dndCandidates{grid-template-columns:1fr}.dndCandidate{display:grid;grid-template-columns:90px minmax(0,1fr);align-items:start}.dndCandidate img{width:90px;height:120px;grid-row:span 3}.dndCandidate .candidateWork{grid-column:2}.dndRecruitment{padding:10px}}
+</style>
+<script>
+(function(){
+ if(window.__dndRecruitmentFlowInstalled)return;window.__dndRecruitmentFlowInstalled=true;
+ const originalToggleProfile=window.toggleLeaderProfile;
+ window.toggleLeaderProfile=function(index,event){
+   if(event)event.stopPropagation();
+   const l=window.leaders&&leaders[index];if(!l)return;
+   const hireProgress=replacementHireTurn[index];if(hireProgress){const elapsed=Math.max(0,game.turn-hireProgress.turn);if(elapsed>=1)hireProgress.workRevealed=true;if(elapsed>=2)hireProgress.personalRevealed=true;}
+   originalToggleProfile(index,event);
+   const dialog=document.querySelector("#leaderProfileModal .leaderProfileDialog");
+   const text=document.getElementById("leaderProfileText");
+   if(!dialog||!text)return;
+   dialog.classList.add("dndDossierFrame");text.classList.add("dndDossierText");
+   text.querySelectorAll(".leaderProfileSection").forEach(s=>s.classList.add("dndDossierSection"));
+   let fire=text.querySelector(".dndFireBtn");
+   if(!fire){fire=document.createElement("button");fire.type="button";fire.className="dndFireBtn";fire.textContent="Уволить руководителя";fire.onclick=()=>beginDismissal(index);text.appendChild(fire);}
+   let recruitment=text.querySelector(".dndRecruitment");if(recruitment)recruitment.remove();
+ };
+ window.renderCandidates=function(){const old=document.getElementById("teamReserve");if(old)old.remove();};
+ function ensureRecruitment(index){
+   const text=document.getElementById("leaderProfileText");if(!text)return null;
+   let area=text.querySelector(".dndRecruitment");if(!area){area=document.createElement("div");area.className="dndRecruitment";area.id="dndRecruitment"+index;text.appendChild(area);}
+   return area;
+ }
+ function beginDismissal(index){
+   const l=leaders[index];if(!l)return;
+   if(!confirm("Вы действительно хотите уволить "+l.name+"? Это кадровое решение повлияет на работу подразделения. Продолжить?"))return;
+   const fire=document.querySelector("#leaderProfileText .dndFireBtn");if(fire)fire.disabled=true;
+   const area=ensureRecruitment(index);if(!area)return;
+   area.innerHTML='<div class="dndSearchWait"><div class="dndSearchSpinner"></div><div><h3>Поиск кандидатов</h3><p class="subcopy">Подбираем трёх специалистов под должность «'+escapeHtml(l.role)+'», анализируем рабочий профиль и соответствие кризису…</p></div></div>';
+   window.setTimeout(()=>showCandidates(index),5000);
+ }
+ function showCandidates(index){
+   const area=ensureRecruitment(index);if(!area)return;
+   const role=leaders[index].role||"Руководитель";
+   const candidates=(candidatePool[index]||[]).slice(0,3);
+   area.innerHTML='<h3>Кандидаты на должность</h3><p class="subcopy">Выберите нового руководителя. Рабочий профиль доступен сразу; личное досье будет раскрываться после назначения по мере прохождения ходов.</p><div class="dndCandidates" id="dndCandidates'+index+'">'+candidates.map((name,j)=>{
+      const roster=directorRosterMap[name]||{};const gender=candidateGender(index,j);const photo=candidatePortrait(index,j);
+      const work=roster.character||("Рабочий профиль кандидата: "+(gender==="female"?"ориентирована":"ориентирован")+" на обязанности по направлению «"+role+"». Подробная оценка проявится в ходе кризиса.");
+      return '<button type="button" class="dndCandidate" data-candidate-index="'+j+'" onclick="window.__dndChooseCandidate('+index+','+j+')"><img src="'+photo+'" alt="Портрет '+escapeHtml(name)+'" data-name="'+escapeHtml(name)+'" data-gender="'+gender+'" onerror="portraitFallback(this)"><span class="candidateName">'+escapeHtml(name)+'</span><span class="candidateRole">'+escapeHtml(role)+'</span><span class="candidateWork">'+escapeHtml(work)+'</span></button>';
+   }).join("")+'</div><div class="dndHireActions"><span class="subcopy" id="dndSelectedLabel'+index+'">Сначала выберите карточку кандидата.</span><button type="button" class="primary" id="dndHireBtn'+index+'" disabled onclick="window.__dndConfirmHire('+index+')">Назначить руководителя</button></div>';
+ }
+ window.__dndChooseCandidate=function(index,j){
+   const grid=document.getElementById("dndCandidates"+index);if(!grid)return;
+   grid.querySelectorAll(".dndCandidate").forEach((el,k)=>el.classList.toggle("chosen",k===j));
+   const label=document.getElementById("dndSelectedLabel"+index);if(label)label.textContent="Выбран кандидат: "+candidatePool[index][j];
+   const hire=document.getElementById("dndHireBtn"+index);if(hire)hire.disabled=false;
+   // Adapt existing replacement engine's expected candidateStrip/chosen-card contract.
+   let hidden=document.getElementById("candidateStrip"+index);
+   if(!hidden){hidden=document.createElement("div");hidden.id="candidateStrip"+index;hidden.style.display="none";document.body.appendChild(hidden);}
+   hidden.innerHTML=candidatePool[index].slice(0,3).map((name,k)=>'<button class="candidateFace '+(k===j?"chosen":"")+'" type="button">'+escapeHtml(name)+'</button>').join("");
+ };
+ window.__dndConfirmHire=function(index){
+   const area=ensureRecruitment(index);if(!area)return;
+   const selected=area.querySelector(".dndCandidate.chosen");if(!selected)return;
+   const j=Number(selected.dataset.candidateIndex);
+   window.__dndChooseCandidate(index,j);
+   // Existing hire engine reads selected index from candidateStrip and preserves portrait/gender handling.
+   replaceDirector(index);
+   closeLeaderProfile();
+ };
+ function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+ // Reserve removed immediately and again after any render/rebuild.
+ const removeReserve=()=>{const el=document.getElementById("teamReserve");if(el)el.remove();};
+ document.addEventListener("DOMContentLoaded",removeReserve);removeReserve();
+ const priorRender=window.render;window.render=function(){priorRender.apply(this,arguments);removeReserve();};
 })();
 </script>
 
