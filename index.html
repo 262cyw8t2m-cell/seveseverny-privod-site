@@ -1224,8 +1224,12 @@ setTimeout(()=>showWelcomeScreen(),250);
    return area;
  }
  function beginDismissal(index){
-   const l=leaders[index];if(!l)return;
-   showDismissalConfirmation(index);return;
+   const l=leaders[index];
+   if(!l){console.error("[Dismissal] Invalid leader index",index,"leaders length",leaders.length);window.alert("Не удалось определить руководителя для увольнения. Индекс: "+index);return;}
+   console.info("[Dismissal] Click handled for",l.name,index);
+   showDismissalConfirmation(index);
+   const confirmation=document.getElementById("dndDismissConfirm");
+   if(!confirmation){console.error("[Dismissal] Confirmation dialog was not created");window.alert("Ошибка: окно подтверждения увольнения не создано.");return;}
  }
  window.__dndBeginDismissal=beginDismissal;
  /* Use the button's own click handler; the prior capture listener stopped propagation and competed with it. */
