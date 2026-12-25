@@ -1209,7 +1209,7 @@ setTimeout(()=>showWelcomeScreen(),250);
    if(hireProgress&&elapsed===1&&!hireProgress.personalRevealed){const personal=l.personal||"";if(personal){const sentences=personal.split(/(?<=[.!?])\\s+/);const partial=sentences.slice(0,Math.max(1,Math.ceil(sentences.length/2))).join(" ");if(partial){const box=document.createElement("section");box.className="leaderProfileSection dndDossierSection dndPersonalPartial dndPersonalCard";box.innerHTML="<h3>Личное · первые наблюдения</h3><p></p>";box.querySelector("p").textContent=partial;text.appendChild(box);}}}
    let fire=text.querySelector(".dndFireBtn");
    if(!fire){fire=document.createElement("button");fire.type="button";fire.className="dndFireBtn";fire.textContent="Уволить руководителя";text.appendChild(fire);}
-   fire.onclick=null;fire.dataset.dndIndex=String(index);fire.disabled=false;
+   fire.dataset.dndIndex=String(index);fire.onclick=function(event){event.preventDefault();event.stopPropagation();beginDismissal(index);};fire.disabled=false;
    let recruitment=text.querySelector(".dndRecruitment");if(recruitment)recruitment.remove();
    /* Keep the dismissal control outside the dossier content scroller so it cannot be clipped or hidden by legacy styles. */
    if(fire&&dialog){fire.classList.add("dndFireFooter");dialog.appendChild(fire);fire.style.display="inline-flex";fire.style.visibility="visible";fire.style.opacity="1";fire.disabled=false;}
@@ -1228,8 +1228,7 @@ setTimeout(()=>showWelcomeScreen(),250);
    showDismissalConfirmation(index);return;
  }
  window.__dndBeginDismissal=beginDismissal;
- /* Reliable dismissal trigger: capture clicks on the actual dossier button even if modal handlers stop bubbling. */
- if(!window.__dndDismissCaptureInstalled){window.__dndDismissCaptureInstalled=true;document.addEventListener("click",function(event){const fire=event.target&&event.target.closest?event.target.closest("#leaderProfileModal .dndFireBtn"):null;if(!fire)return;event.preventDefault();event.stopImmediatePropagation();const index=Number(fire.dataset.dndIndex);if(!Number.isInteger(index)||!leaders[index]){console.error("Dismissal button has invalid director index",fire.dataset.dndIndex);return;}beginDismissal(index);},true);}
+ /* Use the button's own click handler; the prior capture listener stopped propagation and competed with it. */
 
  function proceedDismissal(index){
    const l=leaders[index];if(!l)return;
