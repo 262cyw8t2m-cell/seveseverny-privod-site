@@ -1191,8 +1191,8 @@ setTimeout(()=>showWelcomeScreen(),250);
  const originalToggleProfile=window.toggleLeaderProfile;
  window.toggleLeaderProfile=function(index,event){
    if(event)event.stopPropagation();
-   const modal=document.getElementById("leaderProfileModal");const dialog=modal&&modal.querySelector(".leaderProfileDialog");
-   if(dialog){dialog.classList.remove("dndCandidatesMode");const stale=dialog.querySelector(".dndRecruitment");if(stale)stale.remove();const top=modal.querySelector(".leaderProfileTop");const text=document.getElementById("leaderProfileText");if(top)top.hidden=false;if(text)text.hidden=false;}
+   const profileModal=document.getElementById("leaderProfileModal");const profileDialog=profileModal&&profileModal.querySelector(".leaderProfileDialog");
+   if(profileDialog){profileDialog.classList.remove("dndCandidatesMode");const stale=profileDialog.querySelector(".dndRecruitment");if(stale)stale.remove();const top=profileModal.querySelector(".leaderProfileTop");const profileText=document.getElementById("leaderProfileText");if(top)top.hidden=false;if(profileText)profileText.hidden=false;}
    const l=leaders[index];if(!l)return;
    const hireProgress=replacementHireTurn[index];
    originalToggleProfile(index,event);
