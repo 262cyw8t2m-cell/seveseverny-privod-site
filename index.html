@@ -761,7 +761,7 @@ if(dndDialog&&dndText){
  let dndFire=dndDialog.querySelector(".dndFireBtn");if(!dndFire){dndFire=document.createElement("button");dndFire.type="button";dndFire.className="dndFireBtn dndFireFooter";dndFire.textContent="Уволить руководителя";dndFire.onclick=()=>{const fn=window.__dndBeginDismissal;if(typeof fn==="function"){fn(index);}else{console.error("Dismissal flow is not initialized");}};dndDialog.appendChild(dndFire);}
 }
 modal.hidden=false;}
-function closeLeaderProfile(){const modal=document.getElementById("leaderProfileModal");if(modal)modal.hidden=true;}
+function closeLeaderProfile(){const modal=document.getElementById("leaderProfileModal");if(window.__dndSearchTimer){clearTimeout(window.__dndSearchTimer);window.__dndSearchTimer=null;}if(modal){const dialog=modal.querySelector(".leaderProfileDialog");if(dialog){dialog.classList.remove("dndCandidatesMode");const area=dialog.querySelector(".dndRecruitment");if(area)area.remove();const fire=dialog.querySelector(".dndFireBtn");if(fire){fire.hidden=false;fire.disabled=false;}const top=dialog.querySelector(".leaderProfileTop");if(top)top.hidden=false;const text=document.getElementById("leaderProfileText");if(text)text.hidden=false;}modal.hidden=true;}}
 function selectCandidate(index,j){
  const sel=document.getElementById("candidateSelect"+index);if(sel)sel.value=String(j);
  const row=document.getElementById("candidateStrip"+index);if(row)row.querySelectorAll(".candidateFace").forEach((el,k)=>el.classList.toggle("chosen",k===j));
@@ -1237,7 +1237,7 @@ setTimeout(()=>showWelcomeScreen(),250);
    const fire=document.querySelector("#leaderProfileModal .leaderProfileDialog .dndFireBtn");if(fire){fire.disabled=true;fire.hidden=true;}
    const area=ensureRecruitment(index);if(!area)return;
    area.innerHTML='<div class="dndSearchWait"><div class="dndSearchSpinner"></div><div><h3>Поиск кандидатов</h3><p class="subcopy">Подбираем трёх специалистов под должность «'+escapeHtml(l.role)+'», анализируем рабочий профиль и соответствие кризису…</p></div></div>';
-   window.setTimeout(()=>showCandidates(index),3000);
+   if(window.__dndSearchTimer)clearTimeout(window.__dndSearchTimer);window.__dndSearchTimer=window.setTimeout(()=>{window.__dndSearchTimer=null;const modal=document.getElementById("leaderProfileModal");if(modal&&!modal.hidden)showCandidates(index);},3000);
  }
  function showDismissalConfirmation(index){
    const l=leaders[index];if(!l)return;
@@ -1311,7 +1311,13 @@ setTimeout(()=>showWelcomeScreen(),250);
 #leaderProfileModal .leaderProfileDialog.dndDossierFrame .dndWeaknessCard{background:linear-gradient(145deg,#3b292d,#251a1d)!important;border-color:#8b565c!important}
 #leaderProfileModal .leaderProfileDialog.dndDossierFrame>.dndFireFooter{grid-area:footer!important;justify-self:center!important;align-self:start!important;display:inline-flex!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:25!important;margin:0 0 6px!important;padding:13px 26px!important;min-width:220px!important;background:#792f3c!important;border:1px solid #c46b78!important;color:#fff!important;border-radius:10px!important;font-weight:700!important;cursor:pointer!important}
 #leaderProfileModal .leaderProfileDialog.dndCandidatesMode{display:flex!important;flex-direction:column!important;grid-template-columns:none!important;grid-template-areas:none!important;width:96vw!important;height:96vh!important;max-height:96vh!important;overflow:hidden!important}
-#leaderProfileModal .leaderProfileDialog.dndCandidatesMode .dndRecruitment{flex:1 1 auto!important;min-height:0!important;overflow:auto!important}
+#leaderProfileModal .leaderProfileDialog.dndDossierFrame>.dndRecruitment{grid-area:footer!important;justify-self:stretch!important;width:100%!important;margin:0!important;align-self:start!important}
+#leaderProfileModal .leaderProfileDialog.dndCandidatesMode{height:auto!important;max-height:90vh!important;min-height:0!important;overflow:auto!important;padding:18px!important;display:flex!important;flex-direction:column!important;gap:12px!important}
+#leaderProfileModal .leaderProfileDialog.dndCandidatesMode .dndRecruitment{flex:0 0 auto!important;min-height:0!important;overflow:visible!important;width:100%!important;padding:14px!important}
+#leaderProfileModal .leaderProfileDialog.dndCandidatesMode .dndCandidates{flex:0 0 auto!important;align-items:stretch!important}
+#leaderProfileModal .leaderProfileDialog.dndCandidatesMode .dndCandidate img{height:clamp(220px,32vh,360px)!important;object-fit:contain!important;object-position:center!important;background:#07131d!important}
+#leaderProfileModal .leaderProfileDialog.dndCandidatesMode .dndCandidate{height:auto!important}
+#leaderProfileModal .leaderProfileDialog.dndCandidatesMode .dndHireActions{flex:0 0 auto!important}
 @media(max-width:800px){#leaderProfileModal .leaderProfileDialog.dndDossierFrame{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto auto auto!important;grid-template-areas:"close" "portrait" "details" "footer"!important;max-height:94vh!important}#leaderProfileModal .leaderProfileDialog.dndDossierFrame>.dndDossierText{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"work" "strength" "weakness" "personal"!important}#leaderProfileModal .leaderProfileDialog.dndDossierFrame .leaderProfilePhoto{height:260px!important}}
 </style>
 <style id="dndDossierDirectBuild">
