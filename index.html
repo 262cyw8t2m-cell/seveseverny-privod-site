@@ -1562,4 +1562,13 @@ setTimeout(()=>showWelcomeScreen(),250);
 #leaderProfileModal .dndCandidatesMode .dndCandidate .candidateWork,#leaderProfileModal .dndCandidatesMode .dndCandidate .candidateStrength,#leaderProfileModal .dndCandidatesMode .dndCandidate .candidateWeakness{flex:0 0 auto!important;white-space:normal!important;overflow:visible!important}
 #leaderProfileModal .dndCandidatesMode .dndHireActions{margin:8px 0 0!important;padding:8px 0 0!important}
 @media(max-width:850px){#leaderProfileModal .leaderProfileDialog.dndCandidatesMode{height:auto!important;max-height:calc(100dvh - 16px)!important;padding:10px!important}#leaderProfileModal .dndCandidatesMode .dndCandidates{grid-template-columns:1fr!important}#leaderProfileModal .dndCandidatesMode .dndCandidate img{height:clamp(240px,36vh,340px)!important}}
+
+/* Follow-up refinement: give candidate portraits a taller, body-oriented frame and let the chooser wrap to its actual content height. */
+#leaderProfileModal .leaderProfileDialog.dndCandidatesMode{height:fit-content!important;min-height:0!important;max-height:calc(100dvh - 24px)!important;align-self:center!important;overflow-y:auto!important;overflow-x:hidden!important}
+#leaderProfileModal .leaderProfileDialog.dndCandidatesMode>.dndRecruitment{height:fit-content!important;min-height:0!important}
+#leaderProfileModal .dndCandidatesMode .dndCandidates{align-items:start!important;grid-auto-rows:max-content!important}
+#leaderProfileModal .dndCandidatesMode .dndCandidate{height:fit-content!important;min-height:0!important;align-self:start!important;justify-content:flex-start!important}
+#leaderProfileModal .dndCandidatesMode .dndCandidate img{height:clamp(360px,48vh,500px)!important;max-height:none!important;object-fit:cover!important;object-position:center 28%!important;flex:0 0 auto!important}
+#leaderProfileModal .dndCandidatesMode .candidateWork,#leaderProfileModal .dndCandidatesMode .candidateStrength,#leaderProfileModal .dndCandidatesMode .candidateWeakness{flex:0 0 auto!important}
+@media(max-width:850px){#leaderProfileModal .leaderProfileDialog.dndCandidatesMode{height:fit-content!important;max-height:calc(100dvh - 16px)!important}#leaderProfileModal .dndCandidatesMode .dndCandidate img{height:clamp(300px,42vh,420px)!important;object-position:center 28%!important}}
 </style></body></html>\n<!-- gameplay scenario layer v2: narrative beats, consequence feedback and event toast -->\n
