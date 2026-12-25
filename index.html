@@ -1544,4 +1544,9 @@ setTimeout(()=>showWelcomeScreen(),250);
 #leaderProfileModal .dndCandidatesMode .dndHireActions{margin-top:8px!important}
 @media(max-width:850px){#leaderProfileModal .leaderProfileDialog.dndCandidatesMode{width:98vw!important;max-height:96vh!important}#leaderProfileModal .dndCandidatesMode .dndCandidates{grid-template-columns:1fr!important;overflow:auto!important;max-height:80vh!important}#leaderProfileModal .dndCandidatesMode .dndCandidate img{height:clamp(220px,32vh,360px)!important}}
 #leaderProfileModal .leaderProfileDialog:not(.dndCandidatesMode)>.dndRecruitment{position:absolute!important;left:42%!important;right:18px!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;width:auto!important;max-width:none!important;margin:0!important}
+
+/* Precise alignment correction: center search plaque on X; center chooser window without changing candidate-card selection UX */
+#leaderProfileModal .leaderProfileDialog:not(.dndCandidatesMode)>.dndRecruitment{left:50%!important;right:auto!important;top:50%!important;bottom:auto!important;transform:translate(-50%,-50%)!important;width:min(58%,760px)!important;max-width:760px!important;margin:0!important}
+#leaderProfileModal .leaderProfileDialog.dndCandidatesMode{position:fixed!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;margin:0!important;width:min(96vw,1540px)!important;max-height:92vh!important}
+@media(max-width:800px){#leaderProfileModal .leaderProfileDialog:not(.dndCandidatesMode)>.dndRecruitment{left:50%!important;right:auto!important;width:calc(100% - 24px)!important;max-width:none!important;transform:translate(-50%,-50%)!important}}
 </style></body></html>\n<!-- gameplay scenario layer v2: narrative beats, consequence feedback and event toast -->\n
