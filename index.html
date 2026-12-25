@@ -1310,7 +1310,7 @@ setTimeout(()=>showWelcomeScreen(),250);
    const fire=document.querySelector("#leaderProfileModal .leaderProfileDialog .dndFireBtn");if(fire){fire.disabled=true;fire.hidden=true;}
    const area=ensureRecruitment(index);if(!area)return;
    area.innerHTML='<div class="dndSearchWait"><div class="dndSearchSpinner"></div><div><h3>Поиск кандидатов</h3><p class="subcopy">Подбираем трёх специалистов под должность «'+escapeHtml(l.role)+'», анализируем рабочий профиль и соответствие кризису…</p></div></div>';
-   if(window.__dndSearchTimer)clearTimeout(window.__dndSearchTimer);window.__dndSearchTimer=window.setTimeout(()=>{window.__dndSearchTimer=null;const modal=document.getElementById("leaderProfileModal");if(modal&&!modal.hidden)showCandidates(index);},3000);
+   if(window.__dndSearchTimer)clearTimeout(window.__dndSearchTimer);window.__dndSearchTimer=window.setTimeout(()=>{window.__dndSearchTimer=null;const modal=document.getElementById("leaderProfileModal");if(modal&&!modal.hidden)showCandidates(index);},1000);
  }
  function showDismissalConfirmation(index){
    const l=leaders[index];if(!l)return;
