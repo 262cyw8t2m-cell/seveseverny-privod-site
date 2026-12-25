@@ -1353,4 +1353,19 @@ setTimeout(()=>showWelcomeScreen(),250);
 #leaderProfileModal .leaderProfileDialog.dndDossierFrame>.dndFireFooter{pointer-events:auto!important;cursor:pointer!important;z-index:110!important}
 .dndConfirmOverlay{z-index:2147483000!important}
 @media(max-width:800px){#leaderProfileModal .leaderProfileDialog.dndDossierFrame>.dndDossierText{grid-template-areas:"work" "personal" "strength" "weakness"!important}}
+
+/* Candidate selection: true viewport fit with all three candidate profiles visible */
+#leaderProfileModal .leaderProfileDialog.dndDossierFrame.dndCandidatesMode{position:fixed!important;inset:1vh 1vw!important;width:98vw!important;height:98vh!important;max-height:98vh!important;display:flex!important;flex-direction:column!important;gap:8px!important;padding:14px!important;overflow:hidden!important;box-sizing:border-box!important}
+#leaderProfileModal .leaderProfileDialog.dndDossierFrame.dndCandidatesMode>.leaderProfileClose{flex:0 0 auto!important;align-self:flex-end!important;margin:0!important}
+#leaderProfileModal .leaderProfileDialog.dndDossierFrame.dndCandidatesMode>.dndRecruitment{order:1!important;display:flex!important;flex-direction:column!important;flex:1 1 0!important;min-height:0!important;width:100%!important;overflow:hidden!important;box-sizing:border-box!important;margin:0!important;padding:12px!important;gap:8px!important}
+#leaderProfileModal .dndCandidatesMode .dndRecruitment h3{font-size:clamp(18px,2.2vh,24px)!important;margin:0!important;flex:0 0 auto!important}
+#leaderProfileModal .dndCandidatesMode .dndRecruitment .subcopy{font-size:clamp(11px,1.45vh,14px)!important;line-height:1.35!important;margin:0 0 4px!important;flex:0 0 auto!important}
+#leaderProfileModal .dndCandidatesMode .dndCandidates{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important;flex:1 1 0!important;min-height:0!important;overflow:hidden!important;align-items:stretch!important}
+#leaderProfileModal .dndCandidatesMode .dndCandidate{display:flex!important;flex-direction:column!important;min-height:0!important;overflow:hidden!important;padding:10px!important;gap:6px!important}
+#leaderProfileModal .dndCandidatesMode .dndCandidate img{width:100%!important;height:clamp(120px,24vh,250px)!important;flex:0 0 auto!important;object-fit:cover!important;object-position:center 25%!important}
+#leaderProfileModal .dndCandidatesMode .dndCandidate .candidateName{font-size:clamp(14px,1.8vh,18px)!important;line-height:1.25!important;flex:0 0 auto!important}
+#leaderProfileModal .dndCandidatesMode .dndCandidate .candidateRole{font-size:clamp(10px,1.3vh,12px)!important;flex:0 0 auto!important}
+#leaderProfileModal .dndCandidatesMode .dndCandidate .candidateWork{font-size:clamp(11px,1.45vh,14px)!important;line-height:1.4!important;overflow:auto!important;min-height:0!important;flex:1 1 auto!important}
+#leaderProfileModal .dndCandidatesMode .dndHireActions{flex:0 0 auto!important;margin:0!important;padding-top:8px!important}
+@media(max-width:700px){#leaderProfileModal .leaderProfileDialog.dndDossierFrame.dndCandidatesMode{inset:0!important;width:100vw!important;height:100dvh!important;max-height:100dvh!important;padding:8px!important}#leaderProfileModal .dndCandidatesMode .dndCandidates{grid-template-columns:1fr!important;overflow:auto!important}#leaderProfileModal .dndCandidatesMode .dndCandidate{display:grid!important;grid-template-columns:100px minmax(0,1fr)!important;grid-template-rows:auto auto 1fr!important;align-items:start!important}#leaderProfileModal .dndCandidatesMode .dndCandidate img{width:100px!important;height:125px!important;grid-row:1/4!important}#leaderProfileModal .dndCandidatesMode .dndCandidate .candidateWork{grid-column:2!important}}
 </style></body></html>\n<!-- gameplay scenario layer v2: narrative beats, consequence feedback and event toast -->\n
