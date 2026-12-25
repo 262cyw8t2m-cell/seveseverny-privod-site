@@ -1234,10 +1234,10 @@ setTimeout(()=>showWelcomeScreen(),250);
  function proceedDismissal(index){
    const l=leaders[index];if(!l)return;
    /* Button is mounted in the dialog footer, not inside the legacy text container. */
-   const fire=document.querySelector("#leaderProfileModal .leaderProfileDialog .dndFireBtn");if(fire)fire.disabled=true;
+   const fire=document.querySelector("#leaderProfileModal .leaderProfileDialog .dndFireBtn");if(fire){fire.disabled=true;fire.hidden=true;}
    const area=ensureRecruitment(index);if(!area)return;
    area.innerHTML='<div class="dndSearchWait"><div class="dndSearchSpinner"></div><div><h3>Поиск кандидатов</h3><p class="subcopy">Подбираем трёх специалистов под должность «'+escapeHtml(l.role)+'», анализируем рабочий профиль и соответствие кризису…</p></div></div>';
-   window.setTimeout(()=>showCandidates(index),5000);
+   window.setTimeout(()=>showCandidates(index),3000);
  }
  function showDismissalConfirmation(index){
    const l=leaders[index];if(!l)return;
@@ -1404,4 +1404,14 @@ setTimeout(()=>showWelcomeScreen(),250);
 #leaderProfileModal .dndCandidatesMode .dndCandidate .candidateWeakness b{color:#e4b7a9!important}
 #leaderProfileModal .dndCandidatesMode .dndHireActions{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:12px!important;flex:0 0 auto!important;margin:4px 0 0!important;padding:8px 0 0!important;border-top:1px solid rgba(198,166,103,.35)!important}
 @media(max-width:700px){#leaderProfileModal .leaderProfileDialog.dndCandidatesMode{width:98vw!important;max-height:96vh!important}#leaderProfileModal .dndCandidatesMode .dndCandidates{grid-template-columns:1fr!important;overflow:auto!important;max-height:78vh!important}#leaderProfileModal .dndCandidatesMode .dndCandidate{display:grid!important;grid-template-columns:minmax(90px,30%) minmax(0,1fr)!important;grid-template-rows:auto auto auto auto auto!important}#leaderProfileModal .dndCandidatesMode .dndCandidate img{grid-column:1!important;grid-row:1/4!important;height:180px!important;object-fit:contain!important}#leaderProfileModal .dndCandidatesMode .dndCandidate .candidateStrength,#leaderProfileModal .dndCandidatesMode .dndCandidate .candidateWeakness{grid-column:1/-1!important}}
+
+/* Search replaces the dismissal button in its original spot; results open as a compact full-width panel */
+#leaderProfileModal .leaderProfileDialog:not(.dndCandidatesMode)>.dndRecruitment{position:absolute!important;left:50%!important;top:calc(100% - 92px)!important;transform:translateX(-50%)!important;width:min(78%,760px)!important;margin:0!important;padding:12px 16px!important;z-index:15!important;box-sizing:border-box!important}
+#leaderProfileModal .leaderProfileDialog:not(.dndCandidatesMode)>.dndRecruitment .dndSearchWait{min-height:54px!important}
+#leaderProfileModal .leaderProfileDialog:not(.dndCandidatesMode) .dndFireBtn[hidden]{display:none!important}
+#leaderProfileModal .leaderProfileDialog.dndCandidatesMode{position:fixed!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;width:min(94vw,1450px)!important;height:auto!important;max-height:92vh!important;overflow:auto!important;padding:14px!important;box-sizing:border-box!important}
+#leaderProfileModal .leaderProfileDialog.dndCandidatesMode>.dndRecruitment{width:100%!important;max-height:none!important;height:auto!important;overflow:visible!important;padding:36px 6px 6px!important}
+#leaderProfileModal .dndCandidatesMode .dndCandidates{grid-template-columns:repeat(3,minmax(0,1fr))!important;overflow:visible!important;max-height:none!important}
+#leaderProfileModal .dndCandidatesMode .dndCandidate img{height:clamp(220px,32vh,360px)!important;object-fit:contain!important;background:#081722!important}
+#leaderProfileModal .dndCandidatesMode .dndCandidate .candidateWork{display:block!important;max-height:none!important;overflow:visible!important;white-space:normal!important}
 </style></body></html>\n<!-- gameplay scenario layer v2: narrative beats, consequence feedback and event toast -->\n
