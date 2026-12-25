@@ -1549,4 +1549,8 @@ setTimeout(()=>showWelcomeScreen(),250);
 #leaderProfileModal .leaderProfileDialog:not(.dndCandidatesMode)>.dndRecruitment{left:50%!important;right:auto!important;top:50%!important;bottom:auto!important;transform:translate(-50%,-50%)!important;width:min(58%,760px)!important;max-width:760px!important;margin:0!important}
 #leaderProfileModal .leaderProfileDialog.dndCandidatesMode{position:fixed!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;margin:0!important;width:min(96vw,1540px)!important;max-height:92vh!important}
 @media(max-width:800px){#leaderProfileModal .leaderProfileDialog:not(.dndCandidatesMode)>.dndRecruitment{left:50%!important;right:auto!important;width:calc(100% - 24px)!important;max-width:none!important;transform:translate(-50%,-50%)!important}}
+
+/* Candidate chooser: anchor to the full-screen modal overlay, not transformed ancestors */
+#leaderProfileModal{position:fixed!important;inset:0!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important}
+#leaderProfileModal .leaderProfileDialog.dndCandidatesMode{position:absolute!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;width:min(96vw,1500px)!important;max-width:96vw!important;max-height:92vh!important;height:auto!important;margin:0!important;box-sizing:border-box!important}
 </style></body></html>\n<!-- gameplay scenario layer v2: narrative beats, consequence feedback and event toast -->\n
