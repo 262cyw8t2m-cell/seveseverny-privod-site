@@ -1236,7 +1236,8 @@ setTimeout(()=>showWelcomeScreen(),250);
 
  function proceedDismissal(index){
    const l=leaders[index];if(!l)return;
-   const fire=document.querySelector("#leaderProfileText .dndFireBtn");if(fire)fire.disabled=true;
+   /* Button is mounted in the dialog footer, not inside the legacy text container. */
+   const fire=document.querySelector("#leaderProfileModal .leaderProfileDialog .dndFireBtn");if(fire)fire.disabled=true;
    const area=ensureRecruitment(index);if(!area)return;
    area.innerHTML='<div class="dndSearchWait"><div class="dndSearchSpinner"></div><div><h3>Поиск кандидатов</h3><p class="subcopy">Подбираем трёх специалистов под должность «'+escapeHtml(l.role)+'», анализируем рабочий профиль и соответствие кризису…</p></div></div>';
    window.setTimeout(()=>showCandidates(index),5000);
