@@ -1217,9 +1217,6 @@ setTimeout(()=>showWelcomeScreen(),250);
  window.renderCandidates=function(){const old=document.getElementById("teamReserve");if(old)old.remove();};
  function ensureRecruitment(index){
    const dialog=document.querySelector("#leaderProfileModal .leaderProfileDialog");if(!dialog)return null;
-   const text=document.getElementById("leaderProfileText");if(text)text.hidden=true;
-   const top=document.querySelector("#leaderProfileModal .leaderProfileTop");if(top)top.hidden=true;
-   dialog.classList.add("dndCandidatesMode");
    let area=dialog.querySelector(".dndRecruitment");if(!area){area=document.createElement("div");area.className="dndRecruitment";area.id="dndRecruitment"+index;dialog.appendChild(area);}
    return area;
  }
@@ -1254,6 +1251,8 @@ setTimeout(()=>showWelcomeScreen(),250);
  }
  function showCandidates(index){
    const area=ensureRecruitment(index);if(!area)return;
+   const modal=document.getElementById("leaderProfileModal"),dialog=modal&&modal.querySelector(".leaderProfileDialog");
+   if(dialog){dialog.classList.add("dndCandidatesMode");const text=document.getElementById("leaderProfileText");const top=modal.querySelector(".leaderProfileTop");if(text)text.hidden=true;if(top)top.hidden=true;const fire=dialog.querySelector(".dndFireBtn");if(fire)fire.hidden=true;}
    const role=leaders[index].role||"Руководитель";
    const candidates=(candidatePool[index]||[]).slice(0,3);
    area.innerHTML='<h3>Кандидаты на должность</h3><p class="subcopy">Выберите нового руководителя. Рабочий профиль доступен сразу; личное досье будет раскрываться после назначения по мере прохождения ходов.</p><div class="dndCandidates" id="dndCandidates'+index+'">'+candidates.map((name,j)=>{
@@ -1377,4 +1376,10 @@ setTimeout(()=>showWelcomeScreen(),250);
 #leaderProfileModal .leaderProfileDialog.dndCandidatesMode>.leaderProfileClose{position:absolute!important;top:10px!important;right:12px!important;z-index:20!important;margin:0!important}
 #leaderProfileModal .leaderProfileDialog.dndCandidatesMode>.dndRecruitment{position:relative!important;display:flex!important;flex-direction:column!important;flex:1 1 auto!important;min-height:0!important;width:100%!important;height:100%!important;max-height:100%!important;margin:0!important;padding:16px!important;padding-top:48px!important;overflow:hidden!important;box-sizing:border-box!important}
 #leaderProfileModal .leaderProfileDialog.dndCandidatesMode .dndCandidates{flex:1 1 0!important;min-height:0!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;overflow:hidden!important}
+
+/* Inline 5-second candidate search inside incumbent dossier; fullscreen only after results arrive */
+#leaderProfileModal .leaderProfileDialog:not(.dndCandidatesMode)>.dndRecruitment{display:block!important;position:relative!important;width:100%!important;height:auto!important;max-height:none!important;flex:none!important;order:initial!important;box-sizing:border-box!important;margin:12px 0 0!important;padding:16px!important;overflow:visible!important;border:1px solid rgba(198,166,103,.45)!important;border-radius:12px!important;background:rgba(9,24,36,.72)!important}
+#leaderProfileModal .leaderProfileDialog:not(.dndCandidatesMode)>.dndRecruitment .dndSearchWait{display:flex!important;align-items:center!important;gap:14px!important;min-height:76px!important;padding:12px!important}
+#leaderProfileModal .leaderProfileDialog:not(.dndCandidatesMode)>.dndRecruitment .dndSearchWait h3{margin:0 0 6px!important;font-size:18px!important}
+#leaderProfileModal .leaderProfileDialog:not(.dndCandidatesMode)>.dndRecruitment .dndSearchWait .subcopy{margin:0!important;font-size:13px!important;line-height:1.45!important}
 </style></body></html>\n<!-- gameplay scenario layer v2: narrative beats, consequence feedback and event toast -->\n
