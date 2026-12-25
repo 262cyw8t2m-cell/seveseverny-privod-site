@@ -722,7 +722,7 @@ function applyScenarioRoster(key){
  leaders.splice(0,leaders.length,...newLeaders);
  candidatePool.splice(0,candidatePool.length,...Array.from({length:6},(_,i)=>roster.slice(6+i*5,11+i*5).map(p=>p.name)));
  candidateGenderRows.splice(0,candidateGenderRows.length,...Array.from({length:6},(_,i)=>roster.slice(6+i*5,11+i*5).map(p=>p.gender)));
- window.scenarioCandidatePortraits=Array.from({length:6},(_,i)=>roster.slice(6+i*5,11+i*5).map(p=>p.portrait));
+ window.scenarioCandidatePortraits=Array.from({length:6},(_,i)=>roster.slice(6+i*5,11+i*5).map((p,j)=>{const gender=p.gender;let before=0;for(let ii=0;ii<i;ii++)before+=roster.slice(6+ii*5,11+ii*5).filter(q=>q.gender===gender).length;before+=roster.slice(6+i*5,6+i*5+j).filter(q=>q.gender===gender).length;const prefix=gender==="female"?"female_":"male_";return "./"+prefix+String(before+1).padStart(3,"0")+".png";}));
 }
 const leaders=[
 {name:"Марина Соколова",role:"Директор по производству",stance:"За стабильный выпуск",line:"Слежу за загрузкой участков, узкими местами и выполнением производственного плана.",focus:"production",gender:"female",portrait:"women/44",character:"Практичная, собранная и требовательная к срокам. Быстро замечает узкие места, предпочитает решения, которые сохраняют ритм выпуска. В споре опирается на фактическую загрузку и план."},
