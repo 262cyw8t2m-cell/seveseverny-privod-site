@@ -562,6 +562,14 @@ h2,h3{font-weight:700!important}
  .ops-action span{font-size:10px!important;line-height:1.25!important;overflow-wrap:anywhere!important}
  .ops-feedback{margin:5px 0 0!important;font-size:10px!important;line-height:1.25!important}
 }
+/* First-turn tutorial: step counter in the unused top-left header area and larger readable type */
+.introjs-tooltip-header{position:relative!important;padding:44px 124px 8px 15px!important;min-height:76px!important}
+.sp-intro-step-counter{position:absolute!important;top:10px!important;left:14px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:6px 11px!important;border:1px solid #4b7895!important;border-radius:7px!important;background:#19384c!important;color:#d9ecf8!important;font-size:16px!important;font-weight:700!important;line-height:1.25!important;white-space:nowrap!important}
+.introjs-tooltiptext{font-size:17px!important;line-height:1.65!important;padding:10px 16px 15px!important}
+.introjs-button{font-size:15px!important;padding:9px 13px!important;line-height:1.35!important}
+.introjs-skipbutton{font-size:14px!important;padding:8px 11px!important}
+.introjs-bullets a{width:9px!important;height:9px!important}
+@media(max-width:480px){.introjs-tooltiptext{font-size:15px!important}.sp-intro-step-counter{font-size:14px!important}.introjs-button{font-size:14px!important}}
 /* Intro.js skip control stays wholly inside the tutorial card and looks like a button. */
 .introjs-tooltip.sp-intro-tooltip,.introjs-tooltip{
  background:linear-gradient(145deg,#132b3b,#0b1c29)!important;border:1px solid #3b627e!important;
@@ -1069,6 +1077,13 @@ function startIntroTour(steps, label){
  tour.onafterchange(function(){
   setTimeout(()=>{
    const tip=document.querySelector(".introjs-tooltip");if(!tip)return;
+   const header=tip.querySelector(".introjs-tooltip-header");
+   if(header){
+    let counter=header.querySelector(".sp-intro-step-counter");
+    if(!counter){counter=document.createElement("div");counter.className="sp-intro-step-counter";header.prepend(counter);}
+    const current=(tour._currentStep||0)+1,total=(tour._introItems||steps).length;
+    counter.textContent="Шаг "+current+" из "+total;
+   }
    tip.style.maxWidth="calc(100vw - 20px)";tip.style.width="min(440px, calc(100vw - 20px))";
    const r=tip.getBoundingClientRect();
    if(r.left<10)tip.style.left="10px";
