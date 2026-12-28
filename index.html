@@ -1620,6 +1620,19 @@ setTimeout(()=>showWelcomeScreen(),250);
 #leaderProfileModal .dndCandidatesMode .dndCandidate img{height:clamp(360px,48vh,500px)!important;max-height:none!important;object-fit:cover!important;object-position:center 28%!important;flex:0 0 auto!important}
 #leaderProfileModal .dndCandidatesMode .candidateWork,#leaderProfileModal .dndCandidatesMode .candidateStrength,#leaderProfileModal .dndCandidatesMode .candidateWeakness{flex:0 0 auto!important}
 @media(max-width:850px){#leaderProfileModal .leaderProfileDialog.dndCandidatesMode{height:fit-content!important;max-height:calc(100dvh - 16px)!important}#leaderProfileModal .dndCandidatesMode .dndCandidate img{height:clamp(300px,42vh,420px)!important;object-position:center 28%!important}}
+</style><style id="sp-tutorial-readable-text">
+/* Explicit final override: tutorial body copy should be comfortably readable */
+.introjs-tooltip .introjs-tooltiptext,
+.introjs-tooltiptext{
+ font-size:20px!important;
+ line-height:1.75!important;
+ padding:12px 17px 17px!important;
+ max-height:min(48vh,360px)!important;
+}
+@media(max-width:480px){
+ .introjs-tooltip .introjs-tooltiptext,
+ .introjs-tooltiptext{font-size:17px!important;line-height:1.65!important;max-height:42vh!important}
+}
 </style></body></html>\n<!-- gameplay scenario layer v2: narrative beats, consequence feedback and event toast -->\n
 
 /* Readability pass: larger typography for director dossiers and replacement cards */
