@@ -1102,12 +1102,10 @@ function startIntroTour(steps, label){
  tour.start();
 }
 function markScenarioTutorialSeen(){
- try{if(window.activeScenarioKey)localStorage.setItem("sp_first_turn_tutorial_v2_"+window.activeScenarioKey,"seen");}catch(e){}
+ /* Tutorial is intentionally not persisted: it should repeat on every scenario restart. */
 }
 function startScenarioFirstTurnTutorial(retryCount=0){
  const key=window.activeScenarioKey;if(!key)return;
- let seen=false;try{seen=localStorage.getItem("sp_first_turn_tutorial_v2_"+key)==="seen";}catch(e){}
- if(seen)return;
  /* Wait briefly for the Intro.js CDN script if it has not finished loading yet. */
  if(typeof introJs!=="function"){
   if(retryCount<8){setTimeout(()=>startScenarioFirstTurnTutorial(retryCount+1),650);}
