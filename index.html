@@ -1077,7 +1077,35 @@ function startIntroTour(steps, label){
    if(r.bottom>innerHeight-10)tip.style.top=Math.max(10,innerHeight-r.height-10)+"px";
   },80);
  });
+ tour.onbeforechange(function(targetElement){
+  const stepIndex=tour._currentStep;
+  if(stepIndex===4){switchView("board");}
+  if(stepIndex===6){switchView("decision");}
+ });
+ tour.onexit(function(){markScenarioTutorialSeen();});
+ tour.oncomplete(function(){markScenarioTutorialSeen();});
  tour.start();
+}
+function markScenarioTutorialSeen(){
+ try{if(window.activeScenarioKey)localStorage.setItem("sp_first_turn_tutorial_"+window.activeScenarioKey,"seen");}catch(e){}
+}
+function startScenarioFirstTurnTutorial(){
+ const key=window.activeScenarioKey;if(!key)return;
+ let seen=false;try{seen=localStorage.getItem("sp_first_turn_tutorial_"+key)==="seen";}catch(e){}
+ if(seen)return;
+ const scenarioNames={finance:"Финансовый кризис",supply:"Импортозамещение",staff:"Кадровый кризис"};
+ const common=[
+  {element:"#decisionTitle",intro:"Перед первым ходом ознакомьтесь с текущей кризисной задачей. Ваша цель — выбрать управленческое действие, которое поможет предприятию."},
+  {element:"#options",intro:"Здесь представлены варианты решения. Сравните их последствия и выберите подходящий вариант. Для каждого кризиса содержание решений отличается."},
+  {element:"#confirm",intro:"После выбора варианта нажмите «Подтвердить решение» — так вы завершите первый ход. До подтверждения можно обдумать выбор."},
+  {element:'button.nav[data-view="board"]',intro:"Перед тем как принять решение, обязательно посоветуйтесь с руководителями. Откройте Совет директоров и обсудите ситуацию с теми, кто отвечает за нужное направление."},
+  {element:"#boardLeaders",intro:"Здесь собраны шесть руководителей. Выберите руководителя и откройте «Характеристика», чтобы узнать его сильные стороны и ограничения. Руководителей можно заменить: в досье предусмотрена кнопка увольнения и подбор кандидатов. Замена — инструмент, если руководитель не подходит вашей стратегии."},
+  {element:"#boardChatInput",intro:"Задайте руководителю вопрос по кризису или обсудите предлагаемый шаг. Можно также созвать общее совещание, чтобы услышать всех."},
+  {element:'button.nav[data-view="decision"]',intro:"Когда обсудили ситуацию с командой, вернитесь к текущему решению. Совет директоров — не обязательная формальность: используйте рекомендации перед выбором."},
+  {element:"#confirm",intro:"Теперь вы знаете основу первого хода: изучить кризис, посоветоваться с руководителями, при необходимости рассмотреть замену и подтвердить выбранное действие. Это обучение только по первому ходу сценария."}
+ ];
+ common[0].intro="Вы запускаете сценарий «"+(scenarioNames[key]||"Кризис предприятия")+"». Перед первым ходом ознакомьтесь с текущей кризисной задачей. Ваша цель — выбрать управленческое действие, которое поможет предприятию.";
+ startIntroTour(common,"Обучение первого хода");
 }
 function startWelcomeTour() { return; }
 function startTurnTour() { return; }
@@ -1088,7 +1116,7 @@ function showWelcomeScreen(){
  const cover=document.createElement("div");cover.id="welcomeScreen";
  const style=document.createElement("style");
  style.textContent=`#scenarioSelect{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 10%,#1d3a50ee,#06101af7 68%);overflow:auto}#scenarioSelect .scenarioPanel{width:min(1040px,100%);background:linear-gradient(145deg,#122432,#0b1722);border:1px solid #35536a;border-radius:20px;padding:clamp(20px,4vw,38px);box-shadow:0 24px 80px #0009}#scenarioSelect .scenarioEyebrow{font-size:11px;letter-spacing:.16em;color:#83c9ef;font-weight:700}#scenarioSelect h1{font-size:clamp(30px,5vw,48px);margin:8px 0 4px;letter-spacing:-.04em}#scenarioSelect .scenarioLead{color:#a9bdcc;max-width:760px;margin:0 0 24px;line-height:1.65}#scenarioSelect .scenarioCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}#scenarioSelect .scenarioCard{display:flex;flex-direction:column;gap:12px;padding:18px;border:1px solid #2b465a;border-radius:14px;background:#0d1b27;min-height:250px}#scenarioSelect .scenarioCard h2{font-size:17px;margin:0}#scenarioSelect .scenarioCard p{color:#a6bac9;font-size:13px;line-height:1.55;margin:0;flex:1}#scenarioSelect .scenarioCard .scenarioTag{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#7ebfe6}#scenarioSelect .scenarioCard button{width:100%;background:#19384e;border-color:#416983;font-weight:700}#scenarioSelect .scenarioNote{margin-top:18px;border-top:1px solid #263d4e;padding-top:14px;color:#8da5b7;font-size:12px;line-height:1.55}#scenarioSelect .scenarioChosen{border-color:#68bce8;box-shadow:0 0 0 1px #68bce8 inset}#scenarioSelect .scenarioCard button:disabled{opacity:.45}@media(max-width:760px){#scenarioSelect .scenarioCards{grid-template-columns:1fr}#scenarioSelect .scenarioCard{min-height:0}}`;
- cover.innerHTML=`<div id="scenarioSelect"><div class="scenarioPanel"><div class="scenarioEyebrow">УПРАВЛЕНЧЕСКИЙ СИМУЛЯТОР · СЕВЕРНЫЙ ПРИВОД</div><h1>Выберите кризисный сценарий</h1><p class="scenarioLead">Каждый сценарий — отдельная управленческая ситуация. Изучите вводные и выберите проблему, которую предстоит решать генеральному директору.</p><div class="scenarioCards"><article class="scenarioCard" data-scenario="finance"><div class="scenarioTag">Сценарий 01 · Финансы</div><h2>Завод на грани</h2><p>Финансирование сокращено, денежного потока не хватает на текущие обязательства. Нужно сохранить ликвидность и не допустить остановки производства.</p><button type="button">Выбрать сценарий</button></article><article class="scenarioCard" data-scenario="supply"><div class="scenarioTag">Сценарий 02 · Снабжение</div><h2>Поставщик ушёл</h2><p>Ключевой иностранный поставщик прекратил поставки. Необходимо подобрать отечественную альтернативу, подтвердить качество и восстановить стабильное снабжение.</p><button type="button">Выбрать сценарий</button></article><article class="scenarioCard" data-scenario="staff"><div class="scenarioTag">Сценарий 03 · Персонал и технологии</div><h2>Людей не хватает</h2><p>Дефицит производственных работников увеличивает нагрузку и ограничивает выпуск. Предстоит оценить найм, обучение, автоматизацию и реальные ИИ-решения.</p><button type="button">Выбрать сценарий</button></article></div><div class="scenarioNote" id="scenarioNote">Кризисные сценарии подключены к отдельной системе этапов и решений. Выберите один сценарий; он будет запущен как самостоятельная партия. Обучение отключено.</div><div style="display:flex;justify-content:flex-end;margin-top:16px"><button id="scenarioEnter" class="primary" disabled>Войти в текущий прототип →</button></div></div></div>`;
+ cover.innerHTML=`<div id="scenarioSelect"><div class="scenarioPanel"><div class="scenarioEyebrow">УПРАВЛЕНЧЕСКИЙ СИМУЛЯТОР · СЕВЕРНЫЙ ПРИВОД</div><h1>Выберите кризисный сценарий</h1><p class="scenarioLead">Каждый сценарий — отдельная управленческая ситуация. Изучите вводные и выберите проблему, которую предстоит решать генеральному директору.</p><div class="scenarioCards"><article class="scenarioCard" data-scenario="finance"><div class="scenarioTag">Сценарий 01 · Финансы</div><h2>Завод на грани</h2><p>Финансирование сокращено, денежного потока не хватает на текущие обязательства. Нужно сохранить ликвидность и не допустить остановки производства.</p><button type="button">Выбрать сценарий</button></article><article class="scenarioCard" data-scenario="supply"><div class="scenarioTag">Сценарий 02 · Снабжение</div><h2>Поставщик ушёл</h2><p>Ключевой иностранный поставщик прекратил поставки. Необходимо подобрать отечественную альтернативу, подтвердить качество и восстановить стабильное снабжение.</p><button type="button">Выбрать сценарий</button></article><article class="scenarioCard" data-scenario="staff"><div class="scenarioTag">Сценарий 03 · Персонал и технологии</div><h2>Людей не хватает</h2><p>Дефицит производственных работников увеличивает нагрузку и ограничивает выпуск. Предстоит оценить найм, обучение, автоматизацию и реальные ИИ-решения.</p><button type="button">Выбрать сценарий</button></article></div><div class="scenarioNote" id="scenarioNote">Кризисные сценарии подключены к отдельной системе этапов и решений. Выберите один сценарий; он будет запущен как самостоятельная партия. После запуска появится обучение первому ходу с подсветкой и возможностью пропустить.</div><div style="display:flex;justify-content:flex-end;margin-top:16px"><button id="scenarioEnter" class="primary" disabled>Войти в текущий прототип →</button></div></div></div>`;
  document.body.appendChild(style);document.body.appendChild(cover);
  let selected=null;
  cover.querySelectorAll(".scenarioCard").forEach(card=>card.querySelector("button").addEventListener("click",()=>{
@@ -1097,7 +1125,7 @@ function showWelcomeScreen(){
   document.getElementById("scenarioNote").textContent="Выбран сценарий: "+names[selected]+". Сценарий запускается как самостоятельная кризисная партия.";document.getElementById("scenarioEnter").textContent="Запустить сценарий: "+names[selected]+" →";
   document.getElementById("scenarioEnter").disabled=false;
  }));
- document.getElementById("scenarioEnter").addEventListener("click",()=>{if(!selected)return;window.activeScenarioKey=selected;cover.remove();style.remove();if(typeof window.startScenarioRuntime==="function"){if(typeof applyScenarioRoster==="function")applyScenarioRoster(selected);window.startScenarioRuntime(selected);window.scenarioRuntimeActive=true;const board=document.getElementById("boardLeaders");if(board)board.innerHTML=leaders.map((l,i)=>leaderCardHTML(l,i,true)).join("");if(typeof renderCandidates==="function")renderCandidates();selectDirector(0);switchView("decision");}else{addMsg("Система","Ошибка запуска кризисного сценария: модуль решений не загружен. Перезагрузите страницу.",true);switchView("decision");}});
+ document.getElementById("scenarioEnter").addEventListener("click",()=>{if(!selected)return;window.activeScenarioKey=selected;cover.remove();style.remove();if(typeof window.startScenarioRuntime==="function"){if(typeof applyScenarioRoster==="function")applyScenarioRoster(selected);window.startScenarioRuntime(selected);window.scenarioRuntimeActive=true;const board=document.getElementById("boardLeaders");if(board)board.innerHTML=leaders.map((l,i)=>leaderCardHTML(l,i,true)).join("");if(typeof renderCandidates==="function")renderCandidates();selectDirector(0);switchView("decision");setTimeout(()=>startScenarioFirstTurnTutorial(),450);}else{addMsg("Система","Ошибка запуска кризисного сценария: модуль решений не загружен. Перезагрузите страницу.",true);switchView("decision");}});
 }
 
 function startTabTour(view) { return; }
